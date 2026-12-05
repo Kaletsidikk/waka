@@ -7,7 +7,7 @@ import { AuthUser, RoleName } from '@eotc/shared-types';
 import { apiFetch, ApiError } from '@/lib/api';
 import { PortalShell } from '@/components/PortalShell';
 import { VideoPlayerModal } from '@/components/VideoPlayerModal';
-import { useI18n } from '@/lib/i18n';
+import { translateDepartment, useI18n } from '@/lib/i18n';
 
 interface StudentClassItem {
   id: string;
@@ -56,7 +56,7 @@ interface CatalogData {
 }
 
 export default function StudentPortalPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const router = useRouter();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [data, setData] = useState<StudentDashboardData | null>(null);
@@ -238,7 +238,7 @@ export default function StudentPortalPage() {
                           <div className="font-medium text-[#292D29]">
                             {cls.subject.name}{' '}
                             <span className="text-xs font-normal text-[#626862]">
-                              ({cls.subject.department.name})
+                              ({translateDepartment(cls.subject.department.name, locale)})
                             </span>
                           </div>
                           <div className="mt-0.5 text-xs text-[#626862]">
@@ -273,18 +273,9 @@ export default function StudentPortalPage() {
             </section>
 
             <section className="waka-manuscript-card rounded-2xl p-6">
-              <div className="flex items-center justify-between">
-                <h2 className="font-serif-waka text-lg font-semibold text-[#292D29]">
-                  {t.student.enrolledCoursesTitle}
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setTab('enroll')}
-                  className="text-xs font-semibold text-[#244C3A] hover:underline"
-                >
-                  {t.student.enrollPrompt}
-                </button>
-              </div>
+              <h2 className="font-serif-waka text-lg font-semibold text-[#292D29]">
+                {t.student.enrolledCoursesTitle}
+              </h2>
               {data.enrollments.length === 0 ? (
                 <p className="mt-3 text-sm text-[#626862]">{t.student.noCourses}</p>
               ) : (
@@ -294,7 +285,8 @@ export default function StudentPortalPage() {
                       <div>
                         <div className="font-medium text-[#292D29]">{enr.subject.name}</div>
                         <div className="text-xs text-[#626862]">
-                          {enr.subject.department.name} · {t.common.teacher}: {enr.teacher.fullName}
+                          {translateDepartment(enr.subject.department.name, locale)} ·{' '}
+                          {t.common.teacher}: {enr.teacher.fullName}
                         </div>
                       </div>
                       <span className="text-xs text-[#626862]">
@@ -340,7 +332,7 @@ export default function StudentPortalPage() {
               return (
                 <section key={dept.id} className="waka-manuscript-card rounded-2xl p-6">
                   <h2 className="font-serif-waka text-lg font-semibold text-[#244C3A]">
-                    {dept.name}
+                    {translateDepartment(dept.name, locale)}
                   </h2>
 
                   {dept.subjects.length === 0 ? (

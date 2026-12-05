@@ -54,9 +54,9 @@ const dictionaries = {
       heroBody:
         'WAKA is a quiet digital sanctuary where Ethiopian Orthodox Tewahedo teachers and students gather for live, personal instruction—with every lesson privately preserved for continued study.',
       enterSchool: 'Enter the School',
-      exploreDisciplines: 'Explore the five disciplines',
+      exploreDisciplines: 'Explore the disciplines',
       curriculumEyebrow: 'Curriculum',
-      curriculumTitle: 'Five Pillars of Study',
+      curriculumTitle: 'Six Pillars of Study',
       curriculumSubtitle:
         'Structured departments guided by qualified Memhiran, uniting classical oral pedagogy with attentive personal review.',
       disciplines: [
@@ -65,6 +65,12 @@ const dictionaries = {
           name: 'Zema',
           description:
             'Sacred liturgical chant and modal melodies preserved across centuries of oral and written tradition.',
+        },
+        {
+          ethiopic: 'አቋቋም',
+          name: 'Akuakuam',
+          description:
+            'Liturgical movement, staff rhythm, and choral coordination uniting chant with Kebero and Tsenatsil.',
         },
         {
           ethiopic: 'ቅኔ',
@@ -259,7 +265,7 @@ const dictionaries = {
       },
       tabs: {
         timetable: 'My Timetable',
-        enroll: 'Course Catalog & Enroll',
+        enroll: 'Course Catalog',
         recordings: 'Recordings',
         materials: 'Learning Materials',
       },
@@ -348,9 +354,9 @@ const dictionaries = {
       heroBody:
         'ዋካ የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ መምህራንና ተማሪዎች በቀጥታ እና በጥሞና የሚማሩበት፣ እያንዳንዱም ትምህርት በግል ማህደር ተቀምጦ ለቀጣይ ጥናት የሚያገለግል ሰላማዊ ዲጂታል መድረክ ነው።',
       enterSchool: 'ወደ ትምህርት ቤቱ ግባ',
-      exploreDisciplines: 'አምስቱን የትምህርት ዘርፎች ይመልከቱ',
+      exploreDisciplines: 'የትምህርት ዘርፎችን ይመልከቱ',
       curriculumEyebrow: 'ሥርዓተ ትምህርት',
-      curriculumTitle: 'አምስቱ የትምህርት ምሰሶዎች',
+      curriculumTitle: 'ስድስቱ የትምህርት ምሰሶዎች',
       curriculumSubtitle:
         'በተመሰከረላቸው መምህራን የሚመሩ፣ የቀደመውን የቃል ትምህርት ከግል ክትትል ጋር የሚያጣምሩ ክፍሎች።',
       disciplines: [
@@ -358,6 +364,11 @@ const dictionaries = {
           ethiopic: 'ዜማ',
           name: 'ዜማ',
           description: 'ለዘመናት በቃልና በጽሑፍ የተጠበቀው የቅዱስ ያሬድ ዜማ እና የቤተ ክርስቲያን ዝማሬ።',
+        },
+        {
+          ethiopic: 'አቋቋም',
+          name: 'አቋቋም',
+          description: 'የማኅሌት ሥርዓት፣ የመቋሚያ እና የጸናጽል-ከበሮ ቅንጅት ከቅዱስ ያሬድ ዜማ ጋር።',
         },
         {
           ethiopic: 'ቅኔ',
@@ -548,7 +559,7 @@ const dictionaries = {
       },
       tabs: {
         timetable: 'የእኔ መርሐ-ግብር',
-        enroll: 'ትምህርቶች እና ምዝገባ',
+        enroll: 'ትምህርቶች',
         recordings: 'ቅጂዎች',
         materials: 'መማሪያ ቁሳቁሶች',
       },
@@ -636,6 +647,22 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
 export function useI18n() {
   return useContext(I18nContext);
+}
+
+const DEPARTMENT_AMHARIC: Record<string, string> = {
+  Zema: 'ዜማ',
+  Akuakuam: 'አቋቋም',
+  Kine: 'ቅኔ',
+  Kidase: 'ቅዳሴ',
+  'Yekal Timhert': 'የቃል ትምህርት',
+  Instruments: 'ንዋያተ ዜማ',
+};
+
+export function translateDepartment(name: string, locale: Locale): string {
+  if (locale === 'am') {
+    return DEPARTMENT_AMHARIC[name] ?? name;
+  }
+  return name;
 }
 
 export function LanguageSwitcher({

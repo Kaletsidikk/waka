@@ -31,6 +31,7 @@ async function main() {
   // 2. Seed EOTC Departments
   const departmentsData = [
     { name: 'Zema', description: 'Liturgical chant and sacred music' },
+    { name: 'Akuakuam', description: 'Liturgical movement, staff rhythm, and choral coordination' },
     { name: 'Kine', description: 'Sacred poetry and Ge\'ez literature' },
     { name: 'Kidase', description: 'Liturgy and divine service' },
     { name: 'Yekal Timhert', description: 'Oral scripture and theological studies' },
