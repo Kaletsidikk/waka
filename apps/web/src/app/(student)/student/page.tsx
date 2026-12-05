@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { io } from 'socket.io-client';
 import { AuthUser, RoleName } from '@eotc/shared-types';
 import { apiFetch, ApiError } from '@/lib/api';
-import { PortalHeader } from '@/components/PortalHeader';
+import { PortalShell } from '@/components/PortalShell';
 import { VideoPlayerModal } from '@/components/VideoPlayerModal';
 import { useI18n } from '@/lib/i18n';
 
@@ -158,10 +158,19 @@ export default function StudentPortalPage() {
   const nowMs = Date.now();
 
   return (
-    <div className="min-h-screen bg-[#FAF8F2]">
-      <PortalHeader title={t.student.portalTitle} user={user} />
-
-      <main className="mx-auto max-w-6xl space-y-8 px-6 py-10 sm:px-8">
+    <>
+      <PortalShell
+        subtitle={t.student.portalTitle}
+        user={user}
+        activeTab={tab}
+        onSelectTab={(id) => setTab(id as typeof tab)}
+        navItems={[
+          { id: 'timetable', label: t.student.tabs.timetable, badge: data.upcomingClasses.length },
+          { id: 'enroll', label: t.student.tabs.enroll },
+          { id: 'recordings', label: t.student.tabs.recordings, badge: data.recordings.length },
+          { id: 'materials', label: t.student.tabs.materials, badge: data.materials.length },
+        ]}
+      >
         {error && (
           <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-3.5 text-sm text-red-800">
             {error}
@@ -197,28 +206,6 @@ export default function StudentPortalPage() {
             </div>
           ))}
         </section>
-
-        <div className="flex flex-wrap gap-2 border-b border-[#E5DFD0]">
-          {[
-            { id: 'timetable', label: t.student.tabs.timetable },
-            { id: 'enroll', label: t.student.tabs.enroll },
-            { id: 'recordings', label: `${t.student.tabs.recordings} (${data.recordings.length})` },
-            { id: 'materials', label: `${t.student.tabs.materials} (${data.materials.length})` },
-          ].map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id as typeof tab)}
-              className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
-                tab === item.id
-                  ? 'border-[#B89552] text-[#244C3A]'
-                  : 'border-transparent text-[#626862] hover:text-[#292D29]'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
 
         {tab === 'timetable' && (
           <div className="space-y-6">
@@ -500,7 +487,7 @@ export default function StudentPortalPage() {
             )}
           </section>
         )}
-      </main>
+      </PortalShell>
 
       {playing && (
         <VideoPlayerModal
@@ -509,6 +496,6 @@ export default function StudentPortalPage() {
           onClose={() => setPlaying(null)}
         />
       )}
-    </div>
+    </>
   );
 }

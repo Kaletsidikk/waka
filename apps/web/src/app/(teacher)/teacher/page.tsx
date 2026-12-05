@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AuthUser, RoleName } from '@eotc/shared-types';
 import { apiFetch, ApiError } from '@/lib/api';
-import { PortalHeader } from '@/components/PortalHeader';
+import { PortalShell } from '@/components/PortalShell';
 import { VideoPlayerModal } from '@/components/VideoPlayerModal';
 import { useI18n } from '@/lib/i18n';
 
@@ -106,10 +106,18 @@ export default function TeacherPortalPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F2]">
-      <PortalHeader title={t.teacher.portalTitle} user={user} />
-
-      <main className="mx-auto max-w-6xl space-y-8 px-6 py-10 sm:px-8">
+    <>
+      <PortalShell
+        subtitle={t.teacher.portalTitle}
+        user={user}
+        activeTab={tab}
+        onSelectTab={(id) => setTab(id as typeof tab)}
+        navItems={[
+          { id: 'lessons', label: t.teacher.tabs.lessons, badge: data.todayClasses.length },
+          { id: 'students', label: t.teacher.tabs.students, badge: data.students.length },
+          { id: 'resources', label: t.teacher.tabs.resources, badge: data.recordings.length },
+        ]}
+      >
         {error && (
           <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-3.5 text-sm text-red-800">
             {error}
@@ -149,27 +157,6 @@ export default function TeacherPortalPage() {
             ))}
           </div>
         )}
-
-        <div className="flex flex-wrap gap-2 border-b border-[#E5DFD0]">
-          {[
-            { id: 'lessons', label: t.teacher.tabs.lessons },
-            { id: 'students', label: `${t.teacher.tabs.students} (${data.students.length})` },
-            { id: 'resources', label: t.teacher.tabs.resources },
-          ].map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id as typeof tab)}
-              className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
-                tab === item.id
-                  ? 'border-[#B89552] text-[#244C3A]'
-                  : 'border-transparent text-[#626862] hover:text-[#292D29]'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
 
         {tab === 'lessons' && (
           <div className="space-y-6">
@@ -317,7 +304,7 @@ export default function TeacherPortalPage() {
             </div>
           </div>
         )}
-      </main>
+      </PortalShell>
 
       {playing && (
         <VideoPlayerModal
@@ -326,7 +313,7 @@ export default function TeacherPortalPage() {
           onClose={() => setPlaying(null)}
         />
       )}
-    </div>
+    </>
   );
 }
 

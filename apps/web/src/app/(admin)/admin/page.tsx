@@ -4,8 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AuthUser, RoleName, UserStatus } from '@eotc/shared-types';
 import { apiFetch, ApiError } from '@/lib/api';
-import { WakaBrand } from '@/components/WakaMotifs';
-import { LanguageSwitcher, useI18n } from '@/lib/i18n';
+import { PortalShell } from '@/components/PortalShell';
+import { useI18n } from '@/lib/i18n';
 import { CreateUserModal } from '@/components/admin/CreateUserModal';
 import { AuditLogItem, AuditLogsPanel } from '@/components/admin/AuditLogsPanel';
 import {
@@ -151,7 +151,7 @@ export default function AdminPortalPage() {
     }
   }
 
-  if (loading) {
+  if (loading || !me) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#FAF8F2]">
         <p className="text-sm text-[#626862]">{t.admin.loading}</p>
@@ -159,35 +159,33 @@ export default function AdminPortalPage() {
     );
   }
 
-  const isSuperAdmin = me?.roles.includes(RoleName.SUPER_ADMIN) ?? false;
+  const isSuperAdmin = me.roles.includes(RoleName.SUPER_ADMIN);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F2]">
-      <header className="border-b border-[#E5DFD0] bg-white/90 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4 sm:px-8">
-          <WakaBrand subtitle={`${t.admin.subtitlePrefix} · ${me?.fullName}`} />
-
-          <div className="flex items-center gap-3">
-            <LanguageSwitcher />
-            <button
-              type="button"
-              onClick={() => setShowCreateModal(true)}
-              className="rounded-xl bg-[#244C3A] px-4 py-2 text-xs font-semibold text-[#FAF8F2] transition hover:bg-[#1B3B2D]"
-            >
-              {t.admin.registerUser}
-            </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="rounded-xl border border-[#E5DFD0] px-3.5 py-2 text-xs font-medium text-[#626862] transition hover:border-[#244C3A] hover:text-[#244C3A]"
-            >
-              {t.common.signOut}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl space-y-8 px-6 py-10 sm:px-8">
+    <>
+      <PortalShell
+        subtitle={t.admin.subtitlePrefix}
+        user={me}
+        activeTab={activeTab}
+        onSelectTab={(id) => setActiveTab(id as typeof activeTab)}
+        navItems={[
+          { id: 'users', label: t.admin.tabs.users, badge: stats.total },
+          { id: 'academics', label: t.admin.tabs.academics, badge: departments.length },
+          { id: 'scheduling', label: t.admin.tabs.scheduling, badge: classes.length },
+          { id: 'recordings', label: t.admin.tabs.recordings, badge: recordings.length },
+          { id: 'materials', label: t.admin.tabs.materials, badge: materials.length },
+          { id: 'audit', label: t.admin.tabs.audit, badge: auditLogs.length },
+        ]}
+        headerAction={
+          <button
+            type="button"
+            onClick={() => setShowCreateModal(true)}
+            className="rounded-xl bg-[#244C3A] px-4 py-2 text-xs font-semibold text-[#FAF8F2] transition hover:bg-[#1B3B2D]"
+          >
+            {t.admin.registerUser}
+          </button>
+        }
+      >
         {feedback && (
           <div className="flex items-center justify-between rounded-2xl border border-[#B89552]/40 bg-[#F3ECDC] px-5 py-3.5 text-sm text-[#292D29]">
             <span>{feedback}</span>
@@ -196,7 +194,7 @@ export default function AdminPortalPage() {
               onClick={() => setFeedback(null)}
               className="text-xs font-semibold text-[#244C3A] hover:underline"
             >
-              Dismiss
+              {t.common.dismiss}
             </button>
           </div>
         )}
@@ -220,31 +218,6 @@ export default function AdminPortalPage() {
             </div>
           ))}
         </section>
-
-        {/* Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-[#E5DFD0]">
-          {[
-            { id: 'users', label: t.admin.tabs.users },
-            { id: 'academics', label: `${t.admin.tabs.academics} (${departments.length})` },
-            { id: 'scheduling', label: `${t.admin.tabs.scheduling} (${classes.length})` },
-            { id: 'recordings', label: `${t.admin.tabs.recordings} (${recordings.length})` },
-            { id: 'materials', label: `${t.admin.tabs.materials} (${materials.length})` },
-            { id: 'audit', label: `${t.admin.tabs.audit} (${auditLogs.length})` },
-          ].map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setActiveTab(item.id as typeof activeTab)}
-              className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
-                activeTab === item.id
-                  ? 'border-[#B89552] text-[#244C3A]'
-                  : 'border-transparent text-[#626862] hover:text-[#292D29]'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
 
         {activeTab === 'users' && (
           <section className="space-y-5">
@@ -404,7 +377,7 @@ export default function AdminPortalPage() {
         )}
 
         {activeTab === 'audit' && <AuditLogsPanel logs={auditLogs} />}
-      </main>
+      </PortalShell>
 
       {showCreateModal && (
         <CreateUserModal
@@ -413,6 +386,6 @@ export default function AdminPortalPage() {
           onCreated={loadData}
         />
       )}
-    </div>
+    </>
   );
 }
