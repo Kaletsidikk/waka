@@ -142,7 +142,11 @@ export default function ClassroomPage() {
           prejoinPageEnabled: false,
           startWithAudioMuted: isMonitorMode,
           startWithVideoMuted: isMonitorMode,
-          disableAP: true,
+          // Keep Acoustic Echo Cancellation (AEC) & Auto Gain Control (AGC) enabled to prevent feedback/echo;
+          // only disable Noise Suppression (NS) so liturgical chant & Begena tones are preserved.
+          disableAP: false,
+          disableAEC: false,
+          disableAGC: false,
           disableNS: true,
           enableNoisyMicDetection: false,
           ...(isMonitorMode ? { toolbarButtons: ['hangup', 'settings'] } : {}),
