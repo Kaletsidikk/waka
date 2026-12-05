@@ -342,9 +342,6 @@ export default function StudentPortalPage() {
                   <h2 className="font-serif-waka text-lg font-semibold text-[#244C3A]">
                     {dept.name}
                   </h2>
-                  {dept.description && (
-                    <p className="mt-0.5 text-xs text-[#626862]">{dept.description}</p>
-                  )}
 
                   {dept.subjects.length === 0 ? (
                     <p className="mt-3 text-xs text-[#626862]">{t.student.noSubjectsInDept}</p>
@@ -361,9 +358,6 @@ export default function StudentPortalPage() {
                           >
                             <div>
                               <div className="font-medium text-[#292D29]">{subj.name}</div>
-                              {subj.description && (
-                                <div className="text-xs text-[#626862]">{subj.description}</div>
-                              )}
                             </div>
 
                             {subj.alreadyEnrolled ? (

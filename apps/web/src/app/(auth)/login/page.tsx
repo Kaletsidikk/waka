@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { WakaBrand, WakaDivider } from '@/components/WakaMotifs';
-import { LanguageSwitcher, useI18n } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n';
 
 export default function LoginPage() {
   const { t } = useI18n();
@@ -55,11 +55,10 @@ export default function LoginPage() {
       <div className="waka-manuscript-card relative w-full max-w-md overflow-hidden rounded-3xl p-8 sm:p-10">
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#244C3A] via-[#B89552] to-[#244C3A]" />
 
-        <div className="flex items-start justify-between gap-3">
+        <div>
           <Link href="/" className="inline-block">
             <WakaBrand subtitle={t.brand.educationPortal} />
           </Link>
-          <LanguageSwitcher />
         </div>
 
         <WakaDivider className="my-6" />
@@ -86,7 +85,6 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-[#E5DFD0] bg-[#FAF8F2]/60 px-4 py-2.5 text-sm text-[#292D29] transition focus:border-[#244C3A] focus:bg-white focus:outline-none"
-              placeholder="you@eotc-school.org"
             />
           </div>
 
@@ -100,7 +98,6 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-[#E5DFD0] bg-[#FAF8F2]/60 px-4 py-2.5 text-sm text-[#292D29] transition focus:border-[#244C3A] focus:bg-white focus:outline-none"
-              placeholder="••••••••"
             />
           </div>
 
