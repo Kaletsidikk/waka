@@ -1,0 +1,514 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { io } from 'socket.io-client';
+import { AuthUser, RoleName } from '@eotc/shared-types';
+import { apiFetch, ApiError } from '@/lib/api';
+import { PortalHeader } from '@/components/PortalHeader';
+import { VideoPlayerModal } from '@/components/VideoPlayerModal';
+import { useI18n } from '@/lib/i18n';
+
+interface StudentClassItem {
+  id: string;
+  classType: string;
+  scheduledAt: string;
+  durationMinutes: number;
+  status: string;
+  subject: { id: string; name: string; department: { id: string; name: string } };
+  teacher: { id: string; fullName: string };
+}
+
+interface StudentDashboardData {
+  enrollments: {
+    id: string;
+    enrolledAt: string;
+    subject: { id: string; name: string; department: { id: string; name: string } };
+    teacher: { id: string; fullName: string; email: string };
+  }[];
+  upcomingClasses: StudentClassItem[];
+  pastClasses: StudentClassItem[];
+  recordings: {
+    id: string;
+    classId: string;
+    subjectName: string;
+    teacherName: string;
+    scheduledAt: string;
+    durationSeconds: number | null;
+  }[];
+  materials: {
+    id: string;
+    title: string;
+    mimeType: string;
+    subject: { id: string; name: string };
+  }[];
+}
+
+interface CatalogData {
+  departments: {
+    id: string;
+    name: string;
+    description: string | null;
+    subjects: { id: string; name: string; description: string | null; alreadyEnrolled: boolean }[];
+    teachers: { id: string; fullName: string; email: string }[];
+  }[];
+  allTeachers: { id: string; fullName: string; email: string }[];
+}
+
+export default function StudentPortalPage() {
+  const { t } = useI18n();
+  const router = useRouter();
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [data, setData] = useState<StudentDashboardData | null>(null);
+  const [catalog, setCatalog] = useState<CatalogData | null>(null);
+  const [tab, setTab] = useState<'timetable' | 'enroll' | 'recordings' | 'materials'>('timetable');
+  const [selectedTeacherBySubject, setSelectedTeacherBySubject] = useState<Record<string, string>>(
+    {},
+  );
+  const [enrollingSubjectId, setEnrollingSubjectId] = useState<string | null>(null);
+  const [playing, setPlaying] = useState<{ id: string; title: string } | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const me = await apiFetch<AuthUser>('/auth/me');
+      if (!me.roles.includes(RoleName.STUDENT)) {
+        router.push('/login');
+        return;
+      }
+      setUser(me);
+      const [dashboard, cat] = await Promise.all([
+        apiFetch<StudentDashboardData>('/student/dashboard'),
+        apiFetch<CatalogData>('/student/catalog'),
+      ]);
+      setData(dashboard);
+      setCatalog(cat);
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        router.push('/login');
+        return;
+      }
+      setError(err instanceof Error ? err.message : 'Failed to load student portal');
+    } finally {
+      setLoading(false);
+    }
+  }, [router]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  useEffect(() => {
+    if (!data || data.upcomingClasses.length === 0) return;
+
+    const apiBase = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api').replace(
+      /\/api$/,
+      '',
+    );
+    const socket = io(`${apiBase}/classrooms`, { withCredentials: true });
+    for (const cls of data.upcomingClasses) {
+      socket.emit('joinClassroomRoom', { classId: cls.id });
+    }
+    socket.on('classroom:started', () => {
+      load();
+    });
+    socket.on('classroom:ended', () => {
+      load();
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [data, load]);
+
+  async function handleEnroll(subjectId: string, fallbackTeacherId?: string) {
+    const teacherId = selectedTeacherBySubject[subjectId] || fallbackTeacherId;
+    if (!teacherId) {
+      setFeedback('Please select a teacher before enrolling.');
+      return;
+    }
+
+    setEnrollingSubjectId(subjectId);
+    setFeedback(null);
+    try {
+      await apiFetch('/student/enroll', {
+        method: 'POST',
+        body: JSON.stringify({ subjectId, teacherId }),
+      });
+      setFeedback(t.common.enrolled);
+      await load();
+      setTab('timetable');
+    } catch (err) {
+      setFeedback(err instanceof ApiError ? err.message : 'Failed to enroll');
+    } finally {
+      setEnrollingSubjectId(null);
+    }
+  }
+
+  if (loading || !user || !data) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#FAF8F2]">
+        <p className="text-sm text-[#626862]">{t.student.loading}</p>
+      </main>
+    );
+  }
+
+  const nowMs = Date.now();
+
+  return (
+    <div className="min-h-screen bg-[#FAF8F2]">
+      <PortalHeader title={t.student.portalTitle} user={user} />
+
+      <main className="mx-auto max-w-6xl space-y-8 px-6 py-10 sm:px-8">
+        {error && (
+          <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-3.5 text-sm text-red-800">
+            {error}
+          </div>
+        )}
+        {feedback && (
+          <div className="flex items-center justify-between rounded-2xl border border-[#B89552]/40 bg-[#F3ECDC] px-5 py-3.5 text-sm text-[#292D29]">
+            <span>{feedback}</span>
+            <button
+              type="button"
+              onClick={() => setFeedback(null)}
+              className="text-xs font-semibold text-[#244C3A] hover:underline"
+            >
+              {t.common.dismiss}
+            </button>
+          </div>
+        )}
+
+        <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {[
+            { label: t.student.stats.enrolledSubjects, value: data.enrollments.length },
+            { label: t.student.stats.upcomingLessons, value: data.upcomingClasses.length },
+            { label: t.student.stats.pastLessons, value: data.pastClasses.length },
+            { label: t.student.stats.availableRecordings, value: data.recordings.length },
+          ].map((stat) => (
+            <div key={stat.label} className="waka-manuscript-card rounded-2xl p-5">
+              <div className="text-xs font-medium uppercase tracking-wider text-[#626862]">
+                {stat.label}
+              </div>
+              <div className="font-serif-waka mt-1.5 text-3xl font-semibold text-[#244C3A]">
+                {stat.value}
+              </div>
+            </div>
+          ))}
+        </section>
+
+        <div className="flex flex-wrap gap-2 border-b border-[#E5DFD0]">
+          {[
+            { id: 'timetable', label: t.student.tabs.timetable },
+            { id: 'enroll', label: t.student.tabs.enroll },
+            { id: 'recordings', label: `${t.student.tabs.recordings} (${data.recordings.length})` },
+            { id: 'materials', label: `${t.student.tabs.materials} (${data.materials.length})` },
+          ].map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id as typeof tab)}
+              className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+                tab === item.id
+                  ? 'border-[#B89552] text-[#244C3A]'
+                  : 'border-transparent text-[#626862] hover:text-[#292D29]'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {tab === 'timetable' && (
+          <div className="space-y-6">
+            <section className="waka-manuscript-card rounded-2xl p-6">
+              <div className="flex items-center justify-between">
+                <h2 className="font-serif-waka text-lg font-semibold text-[#292D29]">
+                  {t.student.upcomingTitle}
+                </h2>
+                <button
+                  type="button"
+                  onClick={load}
+                  className="rounded-xl border border-[#E5DFD0] px-3 py-1.5 text-xs font-medium text-[#626862] hover:border-[#B89552] hover:text-[#292D29]"
+                >
+                  {t.student.refreshStatus}
+                </button>
+              </div>
+              {data.upcomingClasses.length === 0 ? (
+                <p className="mt-3 text-sm text-[#626862]">{t.student.noUpcoming}</p>
+              ) : (
+                <div className="mt-4 divide-y divide-[#E5DFD0]/70">
+                  {data.upcomingClasses.map((cls) => {
+                    const startMs = new Date(cls.scheduledAt).getTime();
+                    const timeArrived = nowMs >= startMs - 15 * 60 * 1000;
+                    return (
+                      <div
+                        key={cls.id}
+                        className="flex flex-wrap items-center justify-between gap-4 py-3.5"
+                      >
+                        <div>
+                          <div className="font-medium text-[#292D29]">
+                            {cls.subject.name}{' '}
+                            <span className="text-xs font-normal text-[#626862]">
+                              ({cls.subject.department.name})
+                            </span>
+                          </div>
+                          <div className="mt-0.5 text-xs text-[#626862]">
+                            {t.common.teacher}: {cls.teacher.fullName} ·{' '}
+                            {new Date(cls.scheduledAt).toLocaleString()} · {cls.durationMinutes}{' '}
+                            min
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {cls.status === 'LIVE' ? (
+                            <a
+                              href={`/classroom/${cls.id}`}
+                              className="rounded-xl bg-[#244C3A] px-4 py-2 text-xs font-semibold text-[#FAF8F2] transition hover:bg-[#1B3B2D]"
+                            >
+                              {t.student.joinLive}
+                            </a>
+                          ) : timeArrived ? (
+                            <span className="rounded-full border border-[#B89552]/40 bg-[#F3ECDC] px-3.5 py-1 text-xs font-medium text-[#292D29]">
+                              {t.student.waitingTeacher}
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-[#F3ECDC] px-3 py-1 text-xs font-medium text-[#244C3A]">
+                              {cls.status}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+
+            <section className="waka-manuscript-card rounded-2xl p-6">
+              <div className="flex items-center justify-between">
+                <h2 className="font-serif-waka text-lg font-semibold text-[#292D29]">
+                  {t.student.enrolledCoursesTitle}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setTab('enroll')}
+                  className="text-xs font-semibold text-[#244C3A] hover:underline"
+                >
+                  {t.student.enrollPrompt}
+                </button>
+              </div>
+              {data.enrollments.length === 0 ? (
+                <p className="mt-3 text-sm text-[#626862]">{t.student.noCourses}</p>
+              ) : (
+                <div className="mt-4 divide-y divide-[#E5DFD0]/70 text-sm">
+                  {data.enrollments.map((enr) => (
+                    <div key={enr.id} className="flex items-center justify-between py-3">
+                      <div>
+                        <div className="font-medium text-[#292D29]">{enr.subject.name}</div>
+                        <div className="text-xs text-[#626862]">
+                          {enr.subject.department.name} · {t.common.teacher}: {enr.teacher.fullName}
+                        </div>
+                      </div>
+                      <span className="text-xs text-[#626862]">
+                        {t.common.enrolled} {new Date(enr.enrolledAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {data.pastClasses.length > 0 && (
+              <section className="waka-manuscript-card rounded-2xl p-6">
+                <h2 className="font-serif-waka text-lg font-semibold text-[#292D29]">
+                  {t.student.pastLessonsTitle}
+                </h2>
+                <div className="mt-4 divide-y divide-[#E5DFD0]/70">
+                  {data.pastClasses.map((cls) => (
+                    <div key={cls.id} className="flex items-center justify-between py-3 text-sm">
+                      <div>
+                        <div className="font-medium text-[#292D29]">{cls.subject.name}</div>
+                        <div className="text-xs text-[#626862]">
+                          {t.common.teacher}: {cls.teacher.fullName} ·{' '}
+                          {new Date(cls.scheduledAt).toLocaleString()}
+                        </div>
+                      </div>
+                      <span className="rounded-full bg-[#F3ECDC] px-3 py-0.5 text-xs font-medium text-[#626862]">
+                        {cls.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        )}
+
+        {tab === 'enroll' && catalog && (
+          <div className="space-y-5">
+            {catalog.departments.map((dept) => {
+              const teacherChoices =
+                dept.teachers.length > 0 ? dept.teachers : catalog.allTeachers;
+              return (
+                <section key={dept.id} className="waka-manuscript-card rounded-2xl p-6">
+                  <h2 className="font-serif-waka text-lg font-semibold text-[#244C3A]">
+                    {dept.name}
+                  </h2>
+                  {dept.description && (
+                    <p className="mt-0.5 text-xs text-[#626862]">{dept.description}</p>
+                  )}
+
+                  {dept.subjects.length === 0 ? (
+                    <p className="mt-3 text-xs text-[#626862]">{t.student.noSubjectsInDept}</p>
+                  ) : (
+                    <div className="mt-4 divide-y divide-[#E5DFD0]/70">
+                      {dept.subjects.map((subj) => {
+                        const defaultTeacherId = teacherChoices[0]?.id || '';
+                        const selectedTeacherId =
+                          selectedTeacherBySubject[subj.id] ?? defaultTeacherId;
+                        return (
+                          <div
+                            key={subj.id}
+                            className="flex flex-wrap items-center justify-between gap-3 py-3.5"
+                          >
+                            <div>
+                              <div className="font-medium text-[#292D29]">{subj.name}</div>
+                              {subj.description && (
+                                <div className="text-xs text-[#626862]">{subj.description}</div>
+                              )}
+                            </div>
+
+                            {subj.alreadyEnrolled ? (
+                              <span className="rounded-full bg-[#244C3A]/10 px-3 py-1 text-xs font-semibold text-[#244C3A]">
+                                {t.common.enrolled}
+                              </span>
+                            ) : teacherChoices.length === 0 ? (
+                              <span className="text-xs text-[#626862]">
+                                {t.student.noTeachersYet}
+                              </span>
+                            ) : (
+                              <div className="flex items-center gap-2.5">
+                                <select
+                                  value={selectedTeacherId}
+                                  onChange={(e) =>
+                                    setSelectedTeacherBySubject((prev) => ({
+                                      ...prev,
+                                      [subj.id]: e.target.value,
+                                    }))
+                                  }
+                                  className="rounded-xl border border-[#E5DFD0] bg-[#FAF8F2]/60 px-3 py-1.5 text-xs focus:border-[#244C3A] focus:outline-none"
+                                >
+                                  {teacherChoices.map((teacher) => (
+                                    <option key={teacher.id} value={teacher.id}>
+                                      {teacher.fullName}
+                                    </option>
+                                  ))}
+                                </select>
+                                <button
+                                  type="button"
+                                  disabled={enrollingSubjectId === subj.id}
+                                  onClick={() => handleEnroll(subj.id, defaultTeacherId)}
+                                  className="rounded-xl bg-[#244C3A] px-3.5 py-1.5 text-xs font-semibold text-[#FAF8F2] hover:bg-[#1B3B2D] disabled:opacity-50"
+                                >
+                                  {enrollingSubjectId === subj.id
+                                    ? t.common.enrolling
+                                    : t.common.enroll}
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        )}
+
+        {tab === 'recordings' && (
+          <section className="waka-manuscript-card rounded-2xl p-6">
+            <h2 className="font-serif-waka text-lg font-semibold text-[#292D29]">
+              {t.student.pastRecordingsTitle}
+            </h2>
+            {data.recordings.length === 0 ? (
+              <p className="mt-3 text-sm text-[#626862]">{t.student.noRecordings}</p>
+            ) : (
+              <div className="mt-4 divide-y divide-[#E5DFD0]/70 text-sm">
+                {data.recordings.map((rec) => (
+                  <div key={rec.id} className="flex items-center justify-between py-3.5">
+                    <div>
+                      <div className="font-medium text-[#292D29]">{rec.subjectName}</div>
+                      <div className="text-xs text-[#626862]">
+                        {t.common.teacher}: {rec.teacherName} ·{' '}
+                        {new Date(rec.scheduledAt).toLocaleString()}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPlaying({
+                          id: rec.id,
+                          title: `${rec.subjectName} — ${rec.teacherName}`,
+                        })
+                      }
+                      className="rounded-xl bg-[#244C3A] px-3.5 py-2 text-xs font-semibold text-[#FAF8F2] hover:bg-[#1B3B2D]"
+                    >
+                      {t.student.watchRecording}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {tab === 'materials' && (
+          <section className="waka-manuscript-card rounded-2xl p-6">
+            <h2 className="font-serif-waka text-lg font-semibold text-[#292D29]">
+              {t.student.materialsTitle}
+            </h2>
+            {data.materials.length === 0 ? (
+              <p className="mt-3 text-sm text-[#626862]">{t.student.noMaterials}</p>
+            ) : (
+              <div className="mt-4 divide-y divide-[#E5DFD0]/70 text-sm">
+                {data.materials.map((mat) => (
+                  <div key={mat.id} className="flex items-center justify-between py-3.5">
+                    <div>
+                      <div className="font-medium text-[#292D29]">{mat.title}</div>
+                      <div className="text-xs text-[#626862]">
+                        {mat.subject.name} · {mat.mimeType}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const { url } = await apiFetch<{ url: string }>(
+                          `/materials/${mat.id}/download-url`,
+                        );
+                        window.open(url, '_blank', 'noopener,noreferrer');
+                      }}
+                      className="rounded-xl border border-[#E5DFD0] px-3.5 py-2 text-xs font-medium text-[#292D29] hover:border-[#B89552]"
+                    >
+                      {t.student.openMaterial}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+      </main>
+
+      {playing && (
+        <VideoPlayerModal
+          recordingId={playing.id}
+          title={playing.title}
+          onClose={() => setPlaying(null)}
+        />
+      )}
+    </div>
+  );
+}

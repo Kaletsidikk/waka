@@ -1,0 +1,324 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// Enums
+// ==========================================
+
+enum RoleName {
+  SUPER_ADMIN
+  SCHOOL_ADMIN
+  TEACHER
+  STUDENT
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  INACTIVE
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  DROPPED
+}
+
+enum ClassType {
+  ONE_TO_ONE
+  GROUP
+}
+
+enum ClassStatus {
+  SCHEDULED
+  LIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum SessionStatus {
+  PENDING
+  LIVE
+  COMPLETED
+  INTERRUPTED
+  FAILED
+}
+
+enum RecordingStatus {
+  PENDING
+  RECORDING
+  UPLOADING
+  FINALIZED
+  FAILED
+}
+
+// ==========================================
+// 1. Users, Roles & Sessions (Auth & RBAC)
+// ==========================================
+
+model User {
+  id           String     @id @default(uuid()) @db.Uuid
+  email        String     @unique
+  passwordHash String     @map("password_hash")
+  fullName     String     @map("full_name")
+  status       UserStatus @default(ACTIVE)
+  lastLogin    DateTime?  @map("last_login")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  userRoles           UserRole[]
+  sessions            Session[]
+  teacherAssignments  TeacherAssignment[]
+  studentEnrollments  StudentEnrollment[]  @relation("StudentEnrollments")
+  taughtEnrollments   StudentEnrollment[]  @relation("TeacherEnrollments")
+  taughtClasses       Class[]              @relation("TeacherClasses")
+  classParticipations ClassParticipant[]
+  schedules           Schedule[]
+  attendanceRecords   Attendance[]
+  uploadedMaterials   LearningMaterial[]
+  auditLogs           AuditLog[]
+
+  @@map("users")
+}
+
+model Role {
+  id          String     @id @default(uuid()) @db.Uuid
+  name        RoleName   @unique
+  description String?
+  userRoles   UserRole[]
+
+  @@map("roles")
+}
+
+model UserRole {
+  userId     String   @map("user_id") @db.Uuid
+  roleId     String   @map("role_id") @db.Uuid
+  assignedAt DateTime @default(now()) @map("assigned_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model Session {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  ipAddress String?   @map("ip_address")
+  userAgent String?   @map("user_agent")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+// ==========================================
+// 2. Academic Structure (Departments & Subjects)
+// ==========================================
+
+model Department {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  subjects           Subject[]
+  teacherAssignments TeacherAssignment[]
+
+  @@map("departments")
+}
+
+model Subject {
+  id           String   @id @default(uuid()) @db.Uuid
+  departmentId String   @map("department_id") @db.Uuid
+  name         String
+  description  String?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  department         Department          @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  studentEnrollments StudentEnrollment[]
+  classes            Class[]
+  learningMaterials  LearningMaterial[]
+
+  @@unique([departmentId, name])
+  @@map("subjects")
+}
+
+model TeacherAssignment {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  departmentId String   @map("department_id") @db.Uuid
+  assignedAt   DateTime @default(now()) @map("assigned_at")
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, departmentId])
+  @@map("teacher_assignments")
+}
+
+model StudentEnrollment {
+  id         String           @id @default(uuid()) @db.Uuid
+  studentId  String           @map("student_id") @db.Uuid
+  subjectId  String           @map("subject_id") @db.Uuid
+  teacherId  String           @map("teacher_id") @db.Uuid
+  status     EnrollmentStatus @default(ACTIVE)
+  enrolledAt DateTime         @default(now()) @map("enrolled_at")
+
+  student User    @relation("StudentEnrollments", fields: [studentId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  teacher User    @relation("TeacherEnrollments", fields: [teacherId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, subjectId])
+  @@map("student_enrollments")
+}
+
+// ==========================================
+// 3. Classes, Schedules & Live Sessions
+// ==========================================
+
+model Class {
+  id              String      @id @default(uuid()) @db.Uuid
+  subjectId       String      @map("subject_id") @db.Uuid
+  teacherId       String      @map("teacher_id") @db.Uuid
+  classType       ClassType   @map("class_type")
+  maxStudents     Int         @default(3) @map("max_students")
+  scheduledAt     DateTime    @map("scheduled_at")
+  durationMinutes Int         @map("duration_minutes")
+  status          ClassStatus @default(SCHEDULED)
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  subject      Subject            @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  teacher      User               @relation("TeacherClasses", fields: [teacherId], references: [id], onDelete: Restrict)
+  participants ClassParticipant[]
+  schedules    Schedule[]
+  session      ClassroomSession?
+
+  @@index([teacherId, scheduledAt])
+  @@map("classes")
+}
+
+model ClassParticipant {
+  id      String @id @default(uuid()) @db.Uuid
+  classId String @map("class_id") @db.Uuid
+  userId  String @map("user_id") @db.Uuid
+  role    String // 'TEACHER' or 'STUDENT'
+
+  class Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, userId])
+  @@map("class_participants")
+}
+
+model Schedule {
+  id          String   @id @default(uuid()) @db.Uuid
+  classId     String?  @map("class_id") @db.Uuid
+  teacherId   String   @map("teacher_id") @db.Uuid
+  dayOfWeek   Int?     @map("day_of_week") // 0-6 for recurring availability
+  startTime   DateTime @map("start_time")
+  endTime     DateTime @map("end_time")
+  isAvailable Boolean  @default(true) @map("is_available")
+
+  class   Class? @relation(fields: [classId], references: [id], onDelete: SetNull)
+  teacher User   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@index([teacherId, startTime, endTime])
+  @@map("schedules")
+}
+
+model ClassroomSession {
+  id          String        @id @default(uuid()) @db.Uuid
+  classId     String        @unique @map("class_id") @db.Uuid
+  jitsiRoomId String        @unique @map("jitsi_room_id")
+  startedAt   DateTime?     @map("started_at")
+  endedAt     DateTime?     @map("ended_at")
+  status      SessionStatus @default(PENDING)
+  createdAt   DateTime      @default(now()) @map("created_at")
+
+  class             Class        @relation(fields: [classId], references: [id], onDelete: Cascade)
+  attendanceRecords Attendance[]
+  recording         Recording?
+
+  @@map("classroom_sessions")
+}
+
+model Attendance {
+  id            String    @id @default(uuid()) @db.Uuid
+  sessionId     String    @map("session_id") @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  joinedAt      DateTime  @default(now()) @map("joined_at")
+  leftAt        DateTime? @map("left_at")
+  interruptions Int       @default(0)
+
+  session ClassroomSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, userId])
+  @@map("attendance")
+}
+
+// ==========================================
+// 4. Recordings, Learning Materials & Audit Logs
+// ==========================================
+
+model Recording {
+  id              String          @id @default(uuid()) @db.Uuid
+  sessionId       String          @unique @map("session_id") @db.Uuid
+  storageRef      String?         @map("storage_ref")
+  status          RecordingStatus @default(PENDING)
+  durationSeconds Int?            @map("duration_seconds")
+  finalizedAt     DateTime?       @map("finalized_at")
+  published       Boolean         @default(false)
+  retentionUntil  DateTime?       @map("retention_until")
+  createdAt       DateTime        @default(now()) @map("created_at")
+
+  session ClassroomSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@map("recordings")
+}
+
+model LearningMaterial {
+  id         String   @id @default(uuid()) @db.Uuid
+  subjectId  String   @map("subject_id") @db.Uuid
+  title      String
+  storageRef String   @map("storage_ref")
+  mimeType   String   @map("mime_type")
+  uploadedBy String   @map("uploaded_by") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  subject  Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  uploader User    @relation(fields: [uploadedBy], references: [id], onDelete: Restrict)
+
+  @@map("learning_materials")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  action    String
+  metadata  Json?
+  ipAddress String?  @map("ip_address")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([action, createdAt])
+  @@map("audit_logs")
+}

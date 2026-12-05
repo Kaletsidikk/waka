@@ -1,0 +1,34 @@
+# Build stage for @eotc/api in monorepo
+FROM node:22-slim AS builder
+WORKDIR /app
+
+# Copy workspace manifests
+COPY package.json tsconfig.base.json ./
+COPY packages/shared-types/package.json packages/shared-types/
+COPY packages/validation/package.json packages/validation/
+COPY packages/database/package.json packages/database/
+COPY apps/api/package.json apps/api/
+
+RUN npm install
+
+# Copy source files
+COPY packages/ packages/
+COPY apps/api/ apps/api/
+
+# Build shared packages + Prisma client + NestJS API
+RUN npm run build --workspace=packages/shared-types \
+  && npm run build --workspace=packages/validation \
+  && npm run build --workspace=packages/database \
+  && npm run build --workspace=apps/api
+
+FROM node:22-slim AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/packages ./packages
+COPY --from=builder /app/apps/api/dist ./apps/api/dist
+COPY --from=builder /app/apps/api/package.json ./apps/api/package.json
+
+EXPOSE 3001
+CMD ["node", "apps/api/dist/main.js"]

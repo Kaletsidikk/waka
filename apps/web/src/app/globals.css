@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+:root {
+  --waka-ivory: #FAF8F2;
+  --waka-parchment: #F4EFE3;
+  --waka-surface: #FFFFFF;
+  --waka-forest: #244C3A;
+  --waka-forest-hover: #1B3B2D;
+  --waka-gold: #B89552;
+  --waka-gold-soft: #F3ECDC;
+  --waka-charcoal: #292D29;
+  --waka-muted: #626862;
+  --waka-border: #E5DFD0;
+}
+
+body {
+  background-color: var(--waka-ivory);
+  color: var(--waka-charcoal);
+  font-family: var(--font-sans), var(--font-ethiopic), system-ui, -apple-system, sans-serif;
+}
+
+.font-serif-waka {
+  font-family: var(--font-serif), var(--font-ethiopic), Georgia, serif;
+}
+
+/* Subtle Ethiopian geometric lattice watermark */
+.waka-lattice-bg {
+  background-image: radial-gradient(rgba(184, 149, 82, 0.12) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Manuscript-inspired double hairline top accent */
+.waka-manuscript-card {
+  background-color: var(--waka-surface);
+  border: 1px solid var(--waka-border);
+  box-shadow: 0 4px 24px -8px rgba(36, 76, 58, 0.06);
+}
