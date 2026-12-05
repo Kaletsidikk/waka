@@ -49,7 +49,7 @@ const dictionaries = {
     landing: {
       navDisciplines: 'Disciplines',
       navApproach: 'Approach',
-      heroEyebrow: 'Ethiopian Orthodox Tewahdo Church Digital School',
+      heroEyebrow: 'Ethiopian Orthodox Tewahdo Church Education',
       heroTitle: 'Timeless sacred learning, taught face to face.',
       heroBody:
         'WAKA is a quiet digital sanctuary where Ethiopian Orthodox Tewahedo teachers and students gather for live, personal instruction—with every lesson privately preserved for continued study.',
@@ -343,7 +343,7 @@ const dictionaries = {
     landing: {
       navDisciplines: 'ትምህርቶች',
       navApproach: 'አቀራረብ',
-      heroEyebrow: 'የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያን ዲጂታል ትምህርት ቤት',
+      heroEyebrow: 'የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያን ትምህርት',
       heroTitle: 'ዘመናትን የተሻገረ ቅዱስ ትምህርት፣ ፊት ለፊት።',
       heroBody:
         'ዋካ የኢትዮጵያ ኦርቶዶክስ ተዋሕዶ መምህራንና ተማሪዎች በቀጥታ እና በጥሞና የሚማሩበት፣ እያንዳንዱም ትምህርት በግል ማህደር ተቀምጦ ለቀጣይ ጥናት የሚያገለግል ሰላማዊ ዲጂታል መድረክ ነው።',

@@ -22,7 +22,7 @@ const ethiopic = Noto_Sans_Ethiopic({
 });
 
 export const metadata: Metadata = {
-  title: 'WAKA — Ethiopian Orthodox Cultural & Digital Education',
+  title: 'WAKA — Ethiopian Orthodox Tewahdo Church Education',
   description:
     'A calm, centralized learning sanctuary for Zema, Kine, Kidase, Yekal Timhert, and traditional sacred instruments.',
 };
