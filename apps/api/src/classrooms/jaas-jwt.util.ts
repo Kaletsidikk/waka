@@ -63,6 +63,8 @@ export function generateJaasJwt(params: JaasTokenParams): {
         recording: 'false',
         transcription: 'false',
         'outbound-call': 'false',
+        'sip-outbound-call': 'false',
+        'file-upload': 'false',
       },
     },
   };

@@ -132,6 +132,12 @@ export default function ClassroomPage() {
     script.async = true;
     script.onload = () => {
       if (!window.JitsiMeetExternalAPI || !jitsiContainerRef.current) return;
+      const toolbarButtons = isMonitorMode
+        ? ['hangup', 'settings']
+        : roomData.isModerator
+          ? ['microphone', 'camera', 'desktop', 'tileview', 'fullscreen', 'settings', 'hangup']
+          : ['microphone', 'camera', 'tileview', 'fullscreen', 'settings', 'hangup'];
+
       jitsiApiRef.current = new window.JitsiMeetExternalAPI('8x8.vc', {
         roomName: `${roomData.appId}/${roomData.jitsiRoomId}`,
         jwt: roomData.jwt,
@@ -149,10 +155,27 @@ export default function ClassroomPage() {
           disableAGC: false,
           disableNS: true,
           enableNoisyMicDetection: false,
-          ...(isMonitorMode ? { toolbarButtons: ['hangup', 'settings'] } : {}),
+          // Strict classroom lockdown: no chat, no link sharing/invites, no profile/contact edits, no reactions/polls
+          disableChat: true,
+          disableInviteFunctions: true,
+          disableProfile: true,
+          readOnlyName: true,
+          disableReactions: true,
+          disablePolls: true,
+          disableRemoteControl: true,
+          disableThirdPartyRequests: true,
+          disableDeepLinking: true,
+          hideConferenceSubject: true,
+          hideLobbyButton: true,
+          toolbarButtons,
         },
         interfaceConfigOverwrite: {
           DISABLE_JOIN_LEAVE_NOTIFICATIONS: true,
+          HIDE_INVITE_MORE_HEADER: true,
+          DISABLE_FOCUS_INDICATOR: false,
+          SHOW_JITSI_WATERMARK: false,
+          SHOW_WATERMARK_FOR_GUESTS: false,
+          TOOLBAR_ALWAYS_VISIBLE: false,
         },
       });
     };
