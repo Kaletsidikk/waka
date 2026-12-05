@@ -638,12 +638,20 @@ export function useI18n() {
   return useContext(I18nContext);
 }
 
-export function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
+export function LanguageSwitcher({
+  dark = false,
+  verticalOnMobile = false,
+}: {
+  dark?: boolean;
+  verticalOnMobile?: boolean;
+}) {
   const { locale, setLocale } = useI18n();
 
   return (
     <div
-      className={`inline-flex items-center rounded-xl border p-0.5 text-xs font-semibold ${
+      className={`inline-flex ${
+        verticalOnMobile ? 'flex-col sm:flex-row' : 'flex-row'
+      } items-center rounded-xl border p-0.5 text-xs font-semibold ${
         dark
           ? 'border-[#244C3A] bg-[#14201A] text-[#FAF8F2]'
           : 'border-[#E5DFD0] bg-[#FAF8F2] text-[#292D29]'

@@ -24,7 +24,7 @@ export default function HomePage() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <LanguageSwitcher />
+            <LanguageSwitcher verticalOnMobile />
             <Link
               href="/login"
               className="rounded-xl bg-[#244C3A] px-5 py-2.5 text-sm font-medium text-[#FAF8F2] transition hover:bg-[#1B3B2D]"
