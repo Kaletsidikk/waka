@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { WakaBrand, WakaDivider } from '@/components/WakaMotifs';
+import { setSessionToken } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 
 export default function LoginPage() {
@@ -33,6 +34,10 @@ export default function LoginPage() {
       if (!res.ok) {
         setError(data.message || 'Invalid credentials');
         return;
+      }
+
+      if (data.sessionToken) {
+        setSessionToken(data.sessionToken);
       }
 
       const roles: string[] = data.user?.roles || [];

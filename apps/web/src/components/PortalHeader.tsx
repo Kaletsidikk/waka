@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AuthUser } from '@eotc/shared-types';
-import { apiFetch, ApiError } from '@/lib/api';
+import { apiFetch, ApiError, setSessionToken } from '@/lib/api';
 import { WakaBrand } from '@/components/WakaMotifs';
 import { LanguageSwitcher, useI18n } from '@/lib/i18n';
 
@@ -28,6 +28,7 @@ export function PortalHeader({ title, user }: PortalHeaderProps) {
     } catch {
       // Session may already be expired or revoked; still redirect to login
     } finally {
+      setSessionToken(null);
       router.push('/login');
     }
   }

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { io } from 'socket.io-client';
 import { AuthUser, RoleName } from '@eotc/shared-types';
-import { apiFetch, ApiError } from '@/lib/api';
+import { apiFetch, ApiError, getAuthHeaders } from '@/lib/api';
 import { LanguageSwitcher, useI18n } from '@/lib/i18n';
 
 interface ClassroomJoinPayload {
@@ -200,6 +200,7 @@ export default function ClassroomPage() {
       const res = await fetch(`${apiUrl}/recordings/${roomData.sessionId}/upload`, {
         method: 'POST',
         credentials: 'include',
+        headers: getAuthHeaders(),
         body: formData,
       });
 

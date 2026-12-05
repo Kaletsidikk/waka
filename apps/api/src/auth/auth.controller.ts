@@ -52,7 +52,7 @@ export class AuthController {
       path: '/',
     });
 
-    return { user: result.user };
+    return { user: result.user, sessionToken: result.token };
   }
 
   @Post('logout')

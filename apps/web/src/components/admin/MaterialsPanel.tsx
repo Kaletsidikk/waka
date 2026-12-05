@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { apiFetch, ApiError } from '@/lib/api';
+import { apiFetch, ApiError, getAuthHeaders } from '@/lib/api';
 import { DepartmentItem } from './AcademicsPanel';
 import { useI18n } from '@/lib/i18n';
 
@@ -52,6 +52,7 @@ export function MaterialsPanel({ materials, departments, onRefresh, onFeedback }
       const res = await fetch(`${apiUrl}/materials`, {
         method: 'POST',
         credentials: 'include',
+        headers: getAuthHeaders(),
         body: formData,
       });
 
