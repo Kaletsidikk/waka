@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+const API_URL = '/api';
 const TOKEN_STORAGE_KEY = 'waka_session_token';
 
 export class ApiError extends Error {

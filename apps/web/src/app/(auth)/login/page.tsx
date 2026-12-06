@@ -19,7 +19,7 @@ function LoginCard() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+  const apiUrl = '/api';
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

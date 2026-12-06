@@ -53,7 +53,11 @@ export default function ClassroomPage() {
   const [endedMessage, setEndedMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+  const apiUrl = '/api';
+  const socketBaseUrl = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api').replace(
+    /\/api$/,
+    '',
+  );
 
   const initClassroom = useCallback(async () => {
     try {
@@ -103,8 +107,7 @@ export default function ClassroomPage() {
   useEffect(() => {
     if (!roomData) return;
 
-    const apiBase = apiUrl.replace(/\/api$/, '');
-    const socket = io(`${apiBase}/classrooms`, { withCredentials: true });
+    const socket = io(`${socketBaseUrl}/classrooms`, { withCredentials: true });
     socket.emit('joinClassroomRoom', { classId: roomData.classId });
 
     socket.on('classroom:ended', () => {
@@ -121,7 +124,7 @@ export default function ClassroomPage() {
     return () => {
       socket.disconnect();
     };
-  }, [roomData, apiUrl]);
+  }, [roomData, socketBaseUrl]);
 
   // Mount 8x8 JaaS JitsiMeetExternalAPI when configured
   useEffect(() => {

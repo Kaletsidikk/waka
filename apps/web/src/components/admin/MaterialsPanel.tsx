@@ -36,7 +36,7 @@ export function MaterialsPanel({ materials, departments, onRefresh, onFeedback }
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
 
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+  const apiUrl = '/api';
 
   async function handleUpload(e: React.FormEvent) {
     e.preventDefault();
