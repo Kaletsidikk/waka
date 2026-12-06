@@ -22,7 +22,7 @@ export class AuthGuard implements CanActivate {
       typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
         ? authHeader.slice(7).trim()
         : undefined;
-    const token = cookieToken || bearerToken;
+    const token = bearerToken || cookieToken;
 
     if (!token) {
       throw new UnauthorizedException('Authentication required');

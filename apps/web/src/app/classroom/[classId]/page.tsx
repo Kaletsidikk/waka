@@ -334,13 +334,28 @@ export default function ClassroomPage() {
             {endedMessage ? t.classroom.lessonCompleted : t.classroom.accessDenied}
           </h1>
           <p className="mt-2 text-sm text-[#626862]">{endedMessage || error}</p>
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="mt-6 rounded-xl bg-[#244C3A] px-5 py-2.5 text-sm font-semibold text-[#FAF8F2] hover:bg-[#1B3B2D]"
-          >
-            {t.classroom.returnPortal}
-          </button>
+          <div className="mt-6 flex items-center justify-center gap-3">
+            {!endedMessage && (
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setLoading(true);
+                  initClassroom();
+                }}
+                className="rounded-xl border border-[#E5DFD0] px-4 py-2.5 text-sm font-semibold text-[#292D29] hover:border-[#B89552]"
+              >
+                Retry
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className="rounded-xl bg-[#244C3A] px-5 py-2.5 text-sm font-semibold text-[#FAF8F2] hover:bg-[#1B3B2D]"
+            >
+              {t.classroom.returnPortal}
+            </button>
+          </div>
         </div>
       </main>
     );

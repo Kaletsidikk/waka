@@ -13,15 +13,15 @@ export class ApiError extends Error {
 export function setSessionToken(token: string | null) {
   if (typeof window === 'undefined') return;
   if (token) {
-    window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
   } else {
-    window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+    window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
   }
 }
 
 export function getSessionToken(): string | null {
   if (typeof window === 'undefined') return null;
-  return window.localStorage.getItem(TOKEN_STORAGE_KEY);
+  return window.sessionStorage.getItem(TOKEN_STORAGE_KEY);
 }
 
 export function getAuthHeaders(): Record<string, string> {
