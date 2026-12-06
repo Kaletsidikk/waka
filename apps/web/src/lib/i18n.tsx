@@ -124,6 +124,9 @@ const dictionaries = {
       passwordLabel: 'Password',
       submit: 'Sign In to WAKA',
       submitting: 'Signing in...',
+      continueWithGoogle: 'Continue with Google',
+      pendingApproval:
+        'Your Google account has been registered and is pending administrator approval. Please check back once activated.',
       serverError: 'Unable to reach the server. Please try again.',
     },
     admin: {
@@ -418,6 +421,9 @@ const dictionaries = {
       passwordLabel: 'የይለፍ ቃል',
       submit: 'ወደ ዋካ ግባ',
       submitting: 'በመግባት ላይ...',
+      continueWithGoogle: 'በ Google ይቀጥሉ',
+      pendingApproval:
+        'የ Google መለያዎ ተመዝግቧል፤ የአስተዳዳሪ ፈቃድ በመጠባበቅ ላይ ነው። ከነቃ በኋላ መግባት ይችላሉ።',
       serverError: 'አገልጋዩን ማግኘት አልተቻለም። እባክዎ እንደገና ይሞክሩ።',
     },
     admin: {

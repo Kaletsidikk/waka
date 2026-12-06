@@ -200,4 +200,96 @@ export class AuthService {
 
     return { revokedCount: result.count };
   }
+
+  async loginWithGoogle(params: {
+    email: string;
+    fullName: string;
+    ipAddress?: string;
+    userAgent?: string;
+  }): Promise<
+    | { outcome: 'OK'; token: string; expiresAt: Date; user: AuthUser }
+    | { outcome: 'PENDING_APPROVAL' }
+    | { outcome: 'BLOCKED'; userStatus: UserStatus }
+  > {
+    const email = params.email.trim().toLowerCase();
+    const existing = await this.prisma.user.findUnique({
+      where: { email },
+      include: { userRoles: { include: { role: true } } },
+    });
+
+    if (!existing) {
+      const studentRole = await this.prisma.role.findUniqueOrThrow({
+        where: { name: RoleName.STUDENT },
+      });
+
+      const created = await this.prisma.user.create({
+        data: {
+          email,
+          passwordHash: hashPassword(generateSessionToken()),
+          fullName: params.fullName.trim() || email.split('@')[0],
+          status: UserStatus.INACTIVE,
+          userRoles: { create: { roleId: studentRole.id } },
+        },
+      });
+
+      await this.auditLogs.log({
+        userId: created.id,
+        action: 'GOOGLE_SIGNUP_PENDING_APPROVAL',
+        metadata: { email },
+        ipAddress: params.ipAddress,
+      });
+
+      return { outcome: 'PENDING_APPROVAL' };
+    }
+
+    if (existing.status !== UserStatus.ACTIVE) {
+      await this.auditLogs.log({
+        userId: existing.id,
+        action: 'LOGIN_BLOCKED_INACTIVE',
+        metadata: { status: existing.status, provider: 'google' },
+        ipAddress: params.ipAddress,
+      });
+      return { outcome: 'BLOCKED', userStatus: existing.status as UserStatus };
+    }
+
+    const token = generateSessionToken();
+    const tokenHash = hashSessionToken(token);
+    const ttlHours = Number(process.env.SESSION_TTL_HOURS || 24);
+    const expiresAt = new Date(Date.now() + ttlHours * 60 * 60 * 1000);
+
+    await this.prisma.$transaction([
+      this.prisma.session.create({
+        data: {
+          userId: existing.id,
+          tokenHash,
+          ipAddress: params.ipAddress,
+          userAgent: params.userAgent,
+          expiresAt,
+        },
+      }),
+      this.prisma.user.update({
+        where: { id: existing.id },
+        data: { lastLogin: new Date() },
+      }),
+    ]);
+
+    await this.auditLogs.log({
+      userId: existing.id,
+      action: 'LOGIN_SUCCESS_GOOGLE',
+      ipAddress: params.ipAddress,
+    });
+
+    return {
+      outcome: 'OK',
+      token,
+      expiresAt,
+      user: {
+        id: existing.id,
+        email: existing.email,
+        fullName: existing.fullName,
+        status: existing.status as UserStatus,
+        roles: existing.userRoles.map((ur) => ur.role.name as RoleName),
+      },
+    };
+  }
 }
