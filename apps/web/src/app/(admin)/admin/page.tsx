@@ -7,6 +7,7 @@ import { apiFetch, ApiError } from '@/lib/api';
 import { PortalShell } from '@/components/PortalShell';
 import { useI18n } from '@/lib/i18n';
 import { CreateUserModal } from '@/components/admin/CreateUserModal';
+import { EditUserModal } from '@/components/admin/EditUserModal';
 import { AuditLogItem, AuditLogsPanel } from '@/components/admin/AuditLogsPanel';
 import {
   AcademicsPanel,
@@ -46,6 +47,7 @@ export default function AdminPortalPage() {
   const [roleFilter, setRoleFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingUser, setEditingUser] = useState<AdminUserRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -308,6 +310,13 @@ export default function AdminPortalPage() {
                         <td className="space-x-2 px-5 py-3.5 text-right">
                           <button
                             type="button"
+                            onClick={() => setEditingUser(user)}
+                            className="rounded-lg border border-[#E5DFD0] px-2.5 py-1.5 text-xs font-medium text-[#292D29] hover:border-[#B89552]"
+                          >
+                            {t.common.edit}
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => handleRevokeSessions(user)}
                             disabled={user.activeSessions === 0}
                             className="rounded-lg border border-[#E5DFD0] px-2.5 py-1.5 text-xs font-medium text-[#292D29] hover:border-[#B89552] disabled:opacity-40"
@@ -384,6 +393,15 @@ export default function AdminPortalPage() {
           isSuperAdmin={isSuperAdmin}
           onClose={() => setShowCreateModal(false)}
           onCreated={loadData}
+        />
+      )}
+
+      {editingUser && (
+        <EditUserModal
+          user={editingUser}
+          isSuperAdmin={isSuperAdmin}
+          onClose={() => setEditingUser(null)}
+          onUpdated={loadData}
         />
       )}
     </>

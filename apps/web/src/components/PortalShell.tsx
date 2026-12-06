@@ -42,6 +42,7 @@ export function PortalShell({
   const [pwError, setPwError] = useState<string | null>(null);
   const [pwSuccess, setPwSuccess] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [hasPassword, setHasPassword] = useState(user.hasPassword !== false);
 
   async function handleLogout() {
     try {
@@ -62,9 +63,13 @@ export function PortalShell({
     try {
       await apiFetch('/auth/change-password', {
         method: 'POST',
-        body: JSON.stringify({ currentPassword, newPassword }),
+        body: JSON.stringify({
+          currentPassword: hasPassword ? currentPassword : '',
+          newPassword,
+        }),
       });
       setPwSuccess(true);
+      setHasPassword(true);
       setCurrentPassword('');
       setNewPassword('');
     } catch (err) {
@@ -148,7 +153,7 @@ export function PortalShell({
             }}
             className="rounded-xl border border-[#E5DFD0] bg-[#FAF8F2] px-2.5 py-2 text-xs font-medium text-[#292D29] transition hover:border-[#B89552]"
           >
-            {t.common.changePassword}
+            {hasPassword ? t.common.changePassword : t.common.setPassword}
           </button>
           <button
             type="button"
@@ -215,7 +220,7 @@ export function PortalShell({
           <div className="waka-manuscript-card w-full max-w-md rounded-2xl p-6 sm:p-8">
             <div className="flex items-center justify-between">
               <h2 className="font-serif-waka text-xl font-semibold text-[#292D29]">
-                {t.common.changePassword}
+                {hasPassword ? t.common.changePassword : t.common.setPassword}
               </h2>
               <button
                 type="button"
@@ -238,18 +243,20 @@ export function PortalShell({
             )}
 
             <form onSubmit={handleChangePassword} className="mt-5 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#626862]">
-                  {t.common.currentPassword}
-                </label>
-                <input
-                  type="password"
-                  required
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-[#E5DFD0] bg-[#FAF8F2]/60 px-3.5 py-2 text-sm focus:border-[#244C3A] focus:bg-white focus:outline-none"
-                />
-              </div>
+              {hasPassword && (
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#626862]">
+                    {t.common.currentPassword}
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    className="mt-1.5 w-full rounded-xl border border-[#E5DFD0] bg-[#FAF8F2]/60 px-3.5 py-2 text-sm focus:border-[#244C3A] focus:bg-white focus:outline-none"
+                  />
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#626862]">
                   {t.common.newPassword}

@@ -44,5 +44,6 @@ export interface AuthUser {
   email: string;
   fullName: string;
   status: UserStatus;
+  hasPassword?: boolean;
   roles: RoleName[];
 }

@@ -55,6 +55,7 @@ export class AuthGuard implements CanActivate {
       email: session.user.email,
       fullName: session.user.fullName,
       status: session.user.status as UserStatus,
+      hasPassword: session.user.hasPassword,
       roles: session.user.userRoles.map((ur) => ur.role.name as RoleName),
       sessionId: session.id,
     };

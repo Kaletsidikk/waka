@@ -126,6 +126,7 @@ export class AuthService {
         email: user.email,
         fullName: user.fullName,
         status: user.status as UserStatus,
+        hasPassword: user.hasPassword,
         roles: user.userRoles.map((ur) => ur.role.name as RoleName),
       },
     };
@@ -155,14 +156,17 @@ export class AuthService {
       where: { id: params.userId },
     });
 
-    if (!verifyPassword(params.currentPassword, user.passwordHash)) {
+    if (user.hasPassword && !verifyPassword(params.currentPassword, user.passwordHash)) {
       throw new BadRequestException('Current password is incorrect');
     }
 
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id: params.userId },
-        data: { passwordHash: hashPassword(params.newPassword) },
+        data: {
+          passwordHash: hashPassword(params.newPassword),
+          hasPassword: true,
+        },
       }),
       // Revoke all other active sessions on password change
       this.prisma.session.updateMany({
@@ -226,6 +230,7 @@ export class AuthService {
         data: {
           email,
           passwordHash: hashPassword(generateSessionToken()),
+          hasPassword: false,
           fullName: params.fullName.trim() || email.split('@')[0],
           status: UserStatus.INACTIVE,
           userRoles: { create: { roleId: studentRole.id } },
@@ -288,6 +293,7 @@ export class AuthService {
         email: existing.email,
         fullName: existing.fullName,
         status: existing.status as UserStatus,
+        hasPassword: existing.hasPassword,
         roles: existing.userRoles.map((ur) => ur.role.name as RoleName),
       },
     };

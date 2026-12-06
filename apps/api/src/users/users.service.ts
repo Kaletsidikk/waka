@@ -258,4 +258,76 @@ export class UsersService {
 
     return { id: params.targetUserId, roles: params.roles };
   }
+
+  async updateUser(params: {
+    actor: RequestUser;
+    targetUserId: string;
+    fullName: string;
+    email: string;
+    roles: RoleName[];
+    ipAddress?: string;
+  }) {
+    this.assertCanManageRoles(params.actor, params.roles);
+
+    const target = await this.prisma.user.findUnique({
+      where: { id: params.targetUserId },
+      include: { userRoles: { include: { role: true } } },
+    });
+
+    if (!target) {
+      throw new NotFoundException('User not found');
+    }
+
+    const existingRoles = target.userRoles.map((ur) => ur.role.name as RoleName);
+    if (existingRoles.includes(RoleName.SUPER_ADMIN) && !this.isSuperAdmin(params.actor)) {
+      throw new ForbiddenException('Only a Super Administrator can modify a Super Administrator');
+    }
+
+    const normalizedEmail = params.email.trim().toLowerCase();
+    if (normalizedEmail !== target.email) {
+      const emailTaken = await this.prisma.user.findUnique({
+        where: { email: normalizedEmail },
+      });
+      if (emailTaken) {
+        throw new ConflictException('A user with this email already exists');
+      }
+    }
+
+    const roleRecords = await this.prisma.role.findMany({
+      where: { name: { in: params.roles as PrismaRoleName[] } },
+    });
+
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: params.targetUserId },
+        data: {
+          fullName: params.fullName.trim(),
+          email: normalizedEmail,
+        },
+      }),
+      this.prisma.userRole.deleteMany({ where: { userId: params.targetUserId } }),
+      this.prisma.userRole.createMany({
+        data: roleRecords.map((r) => ({ userId: params.targetUserId, roleId: r.id })),
+      }),
+    ]);
+
+    await this.auditLogs.log({
+      userId: params.actor.id,
+      action: 'USER_UPDATED',
+      metadata: {
+        targetUserId: params.targetUserId,
+        fullName: params.fullName.trim(),
+        email: normalizedEmail,
+        roles: params.roles,
+      },
+      ipAddress: params.ipAddress,
+    });
+
+    return {
+      id: params.targetUserId,
+      fullName: params.fullName.trim(),
+      email: normalizedEmail,
+      roles: params.roles,
+    };
+  }
 }

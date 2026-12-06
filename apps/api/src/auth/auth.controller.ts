@@ -78,6 +78,7 @@ export class AuthController {
       email: user.email,
       fullName: user.fullName,
       status: user.status,
+      hasPassword: user.hasPassword,
       roles: user.roles,
     };
   }

@@ -15,6 +15,7 @@ import { RoleName, UserStatus } from '@eotc/shared-types';
 import {
   createUserSchema,
   updateUserRolesSchema,
+  updateUserSchema,
   updateUserStatusSchema,
 } from '@eotc/validation';
 import { AuthGuard } from '../auth/auth.guard';
@@ -94,6 +95,28 @@ export class UsersController {
     return this.usersService.updateRoles({
       actor,
       targetUserId,
+      roles: parsed.data.roles as RoleName[],
+      ipAddress: req.ip,
+    });
+  }
+
+  @Patch(':id')
+  updateUser(
+    @Param('id') targetUserId: string,
+    @CurrentUser() actor: RequestUser,
+    @Body() body: unknown,
+    @Req() req: Request,
+  ) {
+    const parsed = updateUserSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new BadRequestException(parsed.error.flatten());
+    }
+
+    return this.usersService.updateUser({
+      actor,
+      targetUserId,
+      fullName: parsed.data.fullName,
+      email: parsed.data.email,
       roles: parsed.data.roles as RoleName[],
       ipAddress: req.ip,
     });
