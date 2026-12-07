@@ -21,6 +21,7 @@ import { AuthGuard, SESSION_COOKIE_NAME } from './auth.guard';
 import { RolesGuard } from './roles.guard';
 import { Roles } from './roles.decorator';
 import { CurrentUser, RequestUser } from './current-user.decorator';
+import { getGoogleRedirectUri, getPrimaryFrontendUrl } from '../common/origins';
 
 @Controller('auth')
 export class AuthController {
@@ -145,7 +146,7 @@ export class AuthController {
 
   @Get('google')
   googleStart(@Req() req: Request, @Res() res: Response) {
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const frontendUrl = getPrimaryFrontendUrl(req);
     const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
 
@@ -155,9 +156,7 @@ export class AuthController {
       );
     }
 
-    const redirectUri =
-      process.env.GOOGLE_REDIRECT_URI?.trim() ||
-      `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+    const redirectUri = getGoogleRedirectUri(req);
 
     const params = new URLSearchParams({
       client_id: clientId,
@@ -179,7 +178,7 @@ export class AuthController {
     @Req() req: Request,
     @Res() res: Response,
   ) {
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    const frontendUrl = getPrimaryFrontendUrl(req);
 
     if (oauthErr || !code || !state || !this.verifyOAuthState(state)) {
       return res.redirect(
@@ -195,9 +194,7 @@ export class AuthController {
       );
     }
 
-    const redirectUri =
-      process.env.GOOGLE_REDIRECT_URI?.trim() ||
-      `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+    const redirectUri = getGoogleRedirectUri(req);
 
     try {
       const tokenRes = await fetch('https://oauth2.googleapis.com/token', {

@@ -3,6 +3,7 @@ import * as path from 'path';
 import { NestFactory } from '@nestjs/core';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
+import { getAllowedOrigins } from './common/origins';
 
 const rootEnv = path.resolve(process.cwd(), '../../.env');
 const localEnv = path.resolve(process.cwd(), '.env');
@@ -27,7 +28,7 @@ async function bootstrap() {
   app.use(cookieParser());
 
   app.enableCors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    origin: getAllowedOrigins(),
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization'],
   });
