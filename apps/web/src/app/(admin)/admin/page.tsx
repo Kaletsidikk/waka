@@ -2,6 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+  ArrowUpRight,
+  BookOpen,
+  CalendarClock,
+  FileText,
+  GraduationCap,
+  ShieldCheck,
+  UserCheck,
+  Users,
+  UserX,
+  Video,
+} from 'lucide-react';
 import { AuthUser, RoleName, UserStatus } from '@eotc/shared-types';
 import { apiFetch, ApiError } from '@/lib/api';
 import { PortalShell } from '@/components/PortalShell';
@@ -171,12 +183,12 @@ export default function AdminPortalPage() {
         activeTab={activeTab}
         onSelectTab={(id) => setActiveTab(id as typeof activeTab)}
         navItems={[
-          { id: 'users', label: t.admin.tabs.users, badge: stats.total },
-          { id: 'academics', label: t.admin.tabs.academics, badge: departments.length },
-          { id: 'scheduling', label: t.admin.tabs.scheduling, badge: classes.length },
-          { id: 'recordings', label: t.admin.tabs.recordings, badge: recordings.length },
-          { id: 'materials', label: t.admin.tabs.materials, badge: materials.length },
-          { id: 'audit', label: t.admin.tabs.audit, badge: auditLogs.length },
+          { id: 'users', label: t.admin.tabs.users, icon: Users },
+          { id: 'academics', label: t.admin.tabs.academics, icon: GraduationCap },
+          { id: 'scheduling', label: t.admin.tabs.scheduling, icon: CalendarClock },
+          { id: 'recordings', label: t.admin.tabs.recordings, icon: Video },
+          { id: 'materials', label: t.admin.tabs.materials, icon: FileText },
+          { id: 'audit', label: t.admin.tabs.audit, icon: ShieldCheck },
         ]}
         headerAction={
           <button
@@ -204,21 +216,89 @@ export default function AdminPortalPage() {
         {/* Stats */}
         <section className="grid grid-cols-2 gap-4 sm:grid-cols-5">
           {[
-            { label: t.admin.stats.totalUsers, value: stats.total },
-            { label: t.admin.stats.active, value: stats.active },
-            { label: t.admin.stats.suspended, value: stats.suspended },
-            { label: t.admin.stats.teachers, value: stats.teachers },
-            { label: t.admin.stats.students, value: stats.students },
-          ].map((stat) => (
-            <div key={stat.label} className="waka-manuscript-card rounded-2xl p-5">
-              <div className="text-xs font-medium uppercase tracking-wider text-[#626862]">
-                {stat.label}
-              </div>
-              <div className="font-serif-waka mt-1.5 text-3xl font-semibold text-[#244C3A]">
-                {stat.value}
-              </div>
-            </div>
-          ))}
+            {
+              label: t.admin.stats.totalUsers,
+              value: stats.total,
+              icon: Users,
+              active: activeTab === 'users' && !roleFilter && !statusFilter,
+              onClick: () => {
+                setActiveTab('users');
+                setRoleFilter('');
+                setStatusFilter('');
+              },
+            },
+            {
+              label: t.admin.stats.active,
+              value: stats.active,
+              icon: UserCheck,
+              active: activeTab === 'users' && statusFilter === 'ACTIVE' && !roleFilter,
+              onClick: () => {
+                setActiveTab('users');
+                setRoleFilter('');
+                setStatusFilter('ACTIVE');
+              },
+            },
+            {
+              label: t.admin.stats.suspended,
+              value: stats.suspended,
+              icon: UserX,
+              active: activeTab === 'users' && statusFilter === 'SUSPENDED' && !roleFilter,
+              onClick: () => {
+                setActiveTab('users');
+                setRoleFilter('');
+                setStatusFilter('SUSPENDED');
+              },
+            },
+            {
+              label: t.admin.stats.teachers,
+              value: stats.teachers,
+              icon: BookOpen,
+              active: activeTab === 'users' && roleFilter === 'TEACHER' && !statusFilter,
+              onClick: () => {
+                setActiveTab('users');
+                setRoleFilter('TEACHER');
+                setStatusFilter('');
+              },
+            },
+            {
+              label: t.admin.stats.students,
+              value: stats.students,
+              icon: GraduationCap,
+              active: activeTab === 'users' && roleFilter === 'STUDENT' && !statusFilter,
+              onClick: () => {
+                setActiveTab('users');
+                setRoleFilter('STUDENT');
+                setStatusFilter('');
+              },
+            },
+          ].map((stat) => {
+            const Icon = stat.icon;
+            return (
+              <button
+                key={stat.label}
+                type="button"
+                onClick={stat.onClick}
+                className={`waka-manuscript-card group cursor-pointer rounded-2xl p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B89552]/70 hover:bg-white/85 hover:shadow-lg ${
+                  stat.active ? 'ring-2 ring-[#244C3A]/35 border-[#244C3A]/40' : ''
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium uppercase tracking-wider text-[#626862]">
+                    {stat.label}
+                  </span>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#244C3A]/8 text-[#244C3A] transition-colors group-hover:bg-[#244C3A] group-hover:text-[#FAF8F2]">
+                    <Icon className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+                <div className="mt-2 flex items-end justify-between">
+                  <div className="font-serif-waka text-3xl font-semibold text-[#244C3A]">
+                    {stat.value}
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 text-[#B89552] opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                </div>
+              </button>
+            );
+          })}
         </section>
 
         {activeTab === 'users' && (

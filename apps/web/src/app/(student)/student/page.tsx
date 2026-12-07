@@ -2,6 +2,15 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+  ArrowUpRight,
+  BookOpen,
+  CalendarDays,
+  Compass,
+  FileText,
+  History,
+  PlayCircle,
+} from 'lucide-react';
 import { io } from 'socket.io-client';
 import { AuthUser, RoleName } from '@eotc/shared-types';
 import { apiFetch, ApiError } from '@/lib/api';
@@ -165,10 +174,10 @@ export default function StudentPortalPage() {
         activeTab={tab}
         onSelectTab={(id) => setTab(id as typeof tab)}
         navItems={[
-          { id: 'timetable', label: t.student.tabs.timetable, badge: data.upcomingClasses.length },
-          { id: 'enroll', label: t.student.tabs.enroll },
-          { id: 'recordings', label: t.student.tabs.recordings, badge: data.recordings.length },
-          { id: 'materials', label: t.student.tabs.materials, badge: data.materials.length },
+          { id: 'timetable', label: t.student.tabs.timetable, icon: CalendarDays },
+          { id: 'enroll', label: t.student.tabs.enroll, icon: Compass },
+          { id: 'recordings', label: t.student.tabs.recordings, icon: PlayCircle },
+          { id: 'materials', label: t.student.tabs.materials, icon: FileText },
         ]}
       >
         {error && (
@@ -191,20 +200,58 @@ export default function StudentPortalPage() {
 
         <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[
-            { label: t.student.stats.enrolledSubjects, value: data.enrollments.length },
-            { label: t.student.stats.upcomingLessons, value: data.upcomingClasses.length },
-            { label: t.student.stats.pastLessons, value: data.pastClasses.length },
-            { label: t.student.stats.availableRecordings, value: data.recordings.length },
-          ].map((stat) => (
-            <div key={stat.label} className="waka-manuscript-card rounded-2xl p-5">
-              <div className="text-xs font-medium uppercase tracking-wider text-[#626862]">
-                {stat.label}
-              </div>
-              <div className="font-serif-waka mt-1.5 text-3xl font-semibold text-[#244C3A]">
-                {stat.value}
-              </div>
-            </div>
-          ))}
+            {
+              label: t.student.stats.enrolledSubjects,
+              value: data.enrollments.length,
+              icon: BookOpen,
+              targetTab: 'enroll' as const,
+            },
+            {
+              label: t.student.stats.upcomingLessons,
+              value: data.upcomingClasses.length,
+              icon: CalendarDays,
+              targetTab: 'timetable' as const,
+            },
+            {
+              label: t.student.stats.pastLessons,
+              value: data.pastClasses.length,
+              icon: History,
+              targetTab: 'timetable' as const,
+            },
+            {
+              label: t.student.stats.availableRecordings,
+              value: data.recordings.length,
+              icon: PlayCircle,
+              targetTab: 'recordings' as const,
+            },
+          ].map((stat) => {
+            const Icon = stat.icon;
+            return (
+              <button
+                key={stat.label}
+                type="button"
+                onClick={() => setTab(stat.targetTab)}
+                className={`waka-manuscript-card group cursor-pointer rounded-2xl p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B89552]/70 hover:bg-white/85 hover:shadow-lg ${
+                  tab === stat.targetTab ? 'ring-2 ring-[#244C3A]/30 border-[#244C3A]/40' : ''
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium uppercase tracking-wider text-[#626862]">
+                    {stat.label}
+                  </span>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#244C3A]/8 text-[#244C3A] transition-colors group-hover:bg-[#244C3A] group-hover:text-[#FAF8F2]">
+                    <Icon className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+                <div className="mt-2 flex items-end justify-between">
+                  <div className="font-serif-waka text-3xl font-semibold text-[#244C3A]">
+                    {stat.value}
+                  </div>
+                  <ArrowUpRight className="h-4 w-4 text-[#B89552] opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                </div>
+              </button>
+            );
+          })}
         </section>
 
         {tab === 'timetable' && (

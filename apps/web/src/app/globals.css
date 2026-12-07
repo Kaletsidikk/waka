@@ -29,9 +29,21 @@ body {
   background-size: 28px 28px;
 }
 
-/* Manuscript-inspired double hairline top accent */
+/* Glassmorphic manuscript-inspired card */
 .waka-manuscript-card {
-  background-color: var(--waka-surface);
-  border: 1px solid var(--waka-border);
-  box-shadow: 0 4px 24px -8px rgba(36, 76, 58, 0.06);
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(229, 223, 208, 0.75);
+  box-shadow:
+    0 10px 30px -12px rgba(36, 76, 58, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.waka-glass-panel {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: rgba(229, 223, 208, 0.75);
+  box-shadow: 0 8px 32px -12px rgba(36, 76, 58, 0.08);
 }
