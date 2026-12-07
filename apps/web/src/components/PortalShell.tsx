@@ -1,14 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  ChevronDown,
   KeyRound,
   LogOut,
   LucideIcon,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Shield,
   X,
 } from 'lucide-react';
 import { AuthUser } from '@eotc/shared-types';
@@ -44,8 +46,28 @@ export function PortalShell({
   const { t } = useI18n();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
   const [showPwModal, setShowPwModal] = useState(false);
+
+  useEffect(() => {
+    if (!profileOpen) return;
+    function handleOutside(e: MouseEvent) {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+        setProfileOpen(false);
+      }
+    }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setProfileOpen(false);
+    }
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [profileOpen]);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [pwError, setPwError] = useState<string | null>(null);
@@ -176,80 +198,11 @@ export function PortalShell({
         </nav>
       </div>
 
-      <div className="space-y-3.5 border-t border-[#E5DFD0]/70 pt-4">
+      <div className="border-t border-[#E5DFD0]/70 pt-4">
         {!isCollapsed && (
-          <div className="flex items-center justify-between px-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#626862]">
-              EN / አማ
-            </span>
-            <LanguageSwitcher />
-          </div>
-        )}
-
-        {isCollapsed ? (
-          <div className="flex flex-col items-center gap-2.5">
-            <div
-              title={`${user.fullName} (${user.email})`}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5DFD0]/80 bg-white/75 text-xs font-semibold text-[#244C3A]"
-            >
-              {initials || 'U'}
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setShowPwModal(true);
-                setPwError(null);
-                setPwSuccess(false);
-              }}
-              title={hasPassword ? t.common.changePassword : t.common.setPassword}
-              aria-label={hasPassword ? t.common.changePassword : t.common.setPassword}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5DFD0]/80 bg-white/60 text-[#292D29] transition hover:border-[#B89552] hover:bg-white"
-            >
-              <KeyRound className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              title={t.common.signOut}
-              aria-label={t.common.signOut}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5DFD0]/80 bg-white/60 text-[#626862] transition hover:border-[#244C3A] hover:bg-white hover:text-[#244C3A]"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
-          </div>
-        ) : (
-          <>
-            <div className="rounded-xl border border-[#E5DFD0]/70 bg-white/60 p-3 backdrop-blur-sm">
-              <div className="truncate text-sm font-medium text-[#292D29]">{user.fullName}</div>
-              <div className="truncate text-xs text-[#626862]">{user.email}</div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowPwModal(true);
-                  setPwError(null);
-                  setPwSuccess(false);
-                  setMobileOpen(false);
-                }}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E5DFD0]/80 bg-white/65 px-2.5 py-2 text-xs font-medium text-[#292D29] transition hover:border-[#B89552] hover:bg-white"
-              >
-                <KeyRound className="h-3.5 w-3.5 shrink-0 text-[#244C3A]" />
-                <span className="truncate">
-                  {hasPassword ? t.common.changePassword : t.common.setPassword}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E5DFD0]/80 bg-white/45 px-2.5 py-2 text-xs font-medium text-[#626862] transition hover:border-[#244C3A] hover:bg-white hover:text-[#244C3A]"
-              >
-                <LogOut className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{t.common.signOut}</span>
-              </button>
-            </div>
-          </>
+          <p className="px-1 text-center text-[11px] font-medium tracking-wide text-[#626862]">
+            {subtitle}
+          </p>
         )}
       </div>
     </div>
@@ -306,7 +259,99 @@ export function PortalShell({
             </h1>
           </div>
 
-          <div className="flex items-center gap-3">{headerAction}</div>
+          <div className="flex items-center gap-3">
+            {headerAction}
+
+            <div ref={profileRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setProfileOpen((prev) => !prev)}
+                aria-expanded={profileOpen}
+                aria-haspopup="menu"
+                aria-label="Open profile menu"
+                className="group flex items-center gap-2 rounded-full border border-[#E5DFD0]/80 bg-white/75 p-1 pr-2.5 shadow-xs backdrop-blur-md transition hover:border-[#B89552] hover:bg-white"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#244C3A] to-[#1B3B2D] text-xs font-semibold text-[#FAF8F2] shadow-xs">
+                  {initials || 'U'}
+                </span>
+                <span className="hidden max-w-32 truncate text-xs font-medium text-[#292D29] sm:inline">
+                  {user.fullName}
+                </span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-[#626862] transition-transform duration-200 ${
+                    profileOpen ? 'rotate-180 text-[#244C3A]' : ''
+                  }`}
+                />
+              </button>
+
+              {profileOpen && (
+                <div
+                  role="menu"
+                  className="waka-manuscript-card absolute right-0 mt-2.5 w-76 origin-top-right rounded-2xl p-4 shadow-xl"
+                >
+                  <div className="flex items-start gap-3 border-b border-[#E5DFD0]/70 pb-3.5">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#244C3A] to-[#1B3B2D] text-sm font-semibold text-[#FAF8F2]">
+                      {initials || 'U'}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-semibold text-[#292D29]">
+                        {user.fullName}
+                      </div>
+                      <div className="truncate text-xs text-[#626862]">{user.email}</div>
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        {user.roles.map((role) => (
+                          <span
+                            key={role}
+                            className="inline-flex items-center gap-1 rounded-full border border-[#B89552]/40 bg-[#F3ECDC]/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#244C3A]"
+                          >
+                            <Shield className="h-2.5 w-2.5" />
+                            {role.replace(/_/g, ' ')}
+                          </span>
+                        ))}
+                        <span className="rounded-full bg-[#244C3A]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#244C3A]">
+                          {user.status}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between border-b border-[#E5DFD0]/70 py-3">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#626862]">
+                      EN / አማ
+                    </span>
+                    <LanguageSwitcher />
+                  </div>
+
+                  <div className="mt-3 space-y-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        setShowPwModal(true);
+                        setPwError(null);
+                        setPwSuccess(false);
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-[#292D29] transition hover:bg-white/80 hover:text-[#244C3A]"
+                    >
+                      <KeyRound className="h-4 w-4 text-[#244C3A]" />
+                      <span>{hasPassword ? t.common.changePassword : t.common.setPassword}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        handleLogout();
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-red-700 transition hover:bg-red-50/80"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      <span>{t.common.signOut}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-5 py-8 sm:px-8">
