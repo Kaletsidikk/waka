@@ -13,6 +13,12 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import { ClassroomsGateway } from '../classrooms/classrooms.gateway';
 import { RequestUser } from '../auth/current-user.decorator';
+import {
+  deleteFromB2,
+  getB2SignedDownloadUrl,
+  isB2Configured,
+  uploadToB2,
+} from '../common/b2-storage.util';
 
 @Injectable()
 export class RecordingsService {
@@ -341,6 +347,11 @@ export class RecordingsService {
 
     const expiresInSeconds = 900; // 15 minutes
 
+    if (rec.storageRef.startsWith('b2://')) {
+      const url = await getB2SignedDownloadUrl(rec.storageRef, expiresInSeconds);
+      return { url, expiresInSeconds };
+    }
+
     if (rec.storageRef.startsWith('supabase://')) {
       const supabaseUrl = process.env.SUPABASE_URL?.trim();
       const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
@@ -403,6 +414,8 @@ export class RecordingsService {
     if (rec.storageRef?.startsWith('local://')) {
       const filePath = this.getLocalRecordingPath(rec.sessionId);
       if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    } else if (rec.storageRef?.startsWith('b2://')) {
+      await deleteFromB2(rec.storageRef);
     } else if (rec.storageRef?.startsWith('supabase://')) {
       const supabaseUrl = process.env.SUPABASE_URL?.trim();
       const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
@@ -440,6 +453,10 @@ export class RecordingsService {
     const bucket = process.env.SUPABASE_BUCKET?.trim() || 'eotc-private';
 
     const objectPath = `recordings/${sessionId}.webm`;
+
+    if (isB2Configured()) {
+      return uploadToB2(objectPath, buffer, mimeType || 'video/webm');
+    }
 
     if (supabaseUrl && supabaseKey) {
       const res = await fetch(`${supabaseUrl}/storage/v1/object/${bucket}/${objectPath}`, {

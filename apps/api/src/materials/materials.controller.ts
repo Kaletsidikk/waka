@@ -39,7 +39,7 @@ export class MaterialsController {
   @Roles(RoleName.SUPER_ADMIN, RoleName.SCHOOL_ADMIN)
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: { fileSize: 50 * 1024 * 1024 },
+      limits: { fileSize: 250 * 1024 * 1024 },
     }),
   )
   upload(

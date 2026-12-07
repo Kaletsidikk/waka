@@ -11,6 +11,12 @@ import { RoleName } from '@eotc/shared-types';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import { RequestUser } from '../auth/current-user.decorator';
+import {
+  deleteFromB2,
+  getB2SignedDownloadUrl,
+  isB2Configured,
+  uploadToB2,
+} from '../common/b2-storage.util';
 
 @Injectable()
 export class MaterialsService {
@@ -79,7 +85,13 @@ export class MaterialsService {
 
     let storageRef: string;
 
-    if (supabaseUrl && supabaseKey) {
+    if (isB2Configured()) {
+      storageRef = await uploadToB2(
+        objectPath,
+        params.buffer,
+        params.mimeType || 'application/octet-stream',
+      );
+    } else if (supabaseUrl && supabaseKey) {
       const res = await fetch(`${supabaseUrl}/storage/v1/object/${bucket}/${objectPath}`, {
         method: 'POST',
         headers: {
@@ -169,6 +181,11 @@ export class MaterialsService {
 
     const expiresInSeconds = 900;
 
+    if (mat.storageRef.startsWith('b2://')) {
+      const url = await getB2SignedDownloadUrl(mat.storageRef, expiresInSeconds);
+      return { url, expiresInSeconds };
+    }
+
     if (mat.storageRef.startsWith('supabase://')) {
       const supabaseUrl = process.env.SUPABASE_URL?.trim();
       const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
@@ -225,6 +242,8 @@ export class MaterialsService {
       const rel = mat.storageRef.replace('local://', '');
       const filePath = path.resolve(process.cwd(), 'storage', rel);
       if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+    } else if (mat.storageRef.startsWith('b2://')) {
+      await deleteFromB2(mat.storageRef);
     }
 
     await this.prisma.learningMaterial.delete({ where: { id: materialId } });
