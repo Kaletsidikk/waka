@@ -1,46 +1,19 @@
 'use client';
 
-export function WakaCrossMark({ className = 'h-7 w-7' }: { className?: string }) {
+export function WakaCrossMark({ className = 'h-8 w-8' }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 36 36"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-    >
-      {/* Understated Ethiopian geometric cross motif */}
-      <rect
-        x="4"
-        y="4"
-        width="28"
-        height="28"
-        rx="6"
-        stroke="#B89552"
-        strokeWidth="1.25"
-        strokeOpacity="0.65"
-      />
-      <path
-        d="M18 8V28M8 18H28"
-        stroke="#244C3A"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M15 11H21M15 25H21M11 15V21M25 15V21"
-        stroke="#244C3A"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      <circle cx="18" cy="18" r="2.2" fill="#B89552" />
-    </svg>
+    <img
+      src="/images/waka-logo.jpg"
+      alt="WAKA logo"
+      className={`${className} rounded-xl border border-[#E5DFD0]/70 bg-[#FAF8F2] object-contain`}
+    />
   );
 }
 
 export function WakaBrand({ subtitle }: { subtitle?: string }) {
   return (
     <div className="flex items-center gap-3">
-      <WakaCrossMark className="h-9 w-9 shrink-0" />
+      <WakaCrossMark className="h-10 w-10 shrink-0" />
       <div>
         <div className="flex items-baseline gap-2">
           <span className="font-serif-waka text-2xl font-bold tracking-wide text-[#244C3A]">
