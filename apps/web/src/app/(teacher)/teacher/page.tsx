@@ -165,7 +165,7 @@ export default function TeacherPortalPage() {
                 key={stat.label}
                 type="button"
                 onClick={() => setTab(stat.targetTab)}
-                className={`waka-manuscript-card group cursor-pointer rounded-2xl p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B89552]/70 hover:bg-white/85 hover:shadow-lg ${
+                className={`waka-manuscript-card group cursor-pointer touch-manipulation rounded-2xl p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B89552]/70 hover:bg-white/85 hover:shadow-lg active:scale-[0.98] sm:p-5 ${
                   tab === stat.targetTab ? 'ring-2 ring-[#244C3A]/30 border-[#244C3A]/40' : ''
                 }`}
               >
@@ -173,7 +173,7 @@ export default function TeacherPortalPage() {
                   <span className="text-xs font-medium uppercase tracking-wider text-[#626862]">
                     {stat.label}
                   </span>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#244C3A]/8 text-[#244C3A] transition-colors group-hover:bg-[#244C3A] group-hover:text-[#FAF8F2]">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#244C3A]/8 text-[#244C3A] transition-colors group-hover:bg-[#244C3A] group-hover:text-[#FAF8F2]">
                     <Icon className="h-3.5 w-3.5" />
                   </span>
                 </div>
@@ -181,7 +181,7 @@ export default function TeacherPortalPage() {
                   <div className="font-serif-waka text-3xl font-semibold text-[#244C3A]">
                     {stat.value}
                   </div>
-                  <ArrowUpRight className="h-4 w-4 text-[#B89552] opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                  <ArrowUpRight className="h-4 w-4 text-[#B89552] opacity-60 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 sm:opacity-0" />
                 </div>
               </button>
             );

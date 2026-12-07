@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  ChevronDown,
+  Globe,
   KeyRound,
   LogOut,
   LucideIcon,
@@ -269,19 +269,9 @@ export function PortalShell({
                 aria-expanded={profileOpen}
                 aria-haspopup="menu"
                 aria-label="Open profile menu"
-                className="group flex items-center gap-2 rounded-full border border-[#E5DFD0]/80 bg-white/75 p-1 pr-2.5 shadow-xs backdrop-blur-md transition hover:border-[#B89552] hover:bg-white"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-[#244C3A] to-[#1B3B2D] text-xs font-semibold text-[#FAF8F2] shadow-sm ring-2 ring-white/85 transition hover:scale-105 hover:ring-[#B89552] active:scale-95"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#244C3A] to-[#1B3B2D] text-xs font-semibold text-[#FAF8F2] shadow-xs">
-                  {initials || 'U'}
-                </span>
-                <span className="hidden max-w-32 truncate text-xs font-medium text-[#292D29] sm:inline">
-                  {user.fullName}
-                </span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 text-[#626862] transition-transform duration-200 ${
-                    profileOpen ? 'rotate-180 text-[#244C3A]' : ''
-                  }`}
-                />
+                {initials || 'U'}
               </button>
 
               {profileOpen && (
@@ -316,9 +306,7 @@ export function PortalShell({
                   </div>
 
                   <div className="flex items-center justify-between border-b border-[#E5DFD0]/70 py-3">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#626862]">
-                      EN / አማ
-                    </span>
+                    <Globe className="h-4 w-4 text-[#244C3A]" />
                     <LanguageSwitcher />
                   </div>
 

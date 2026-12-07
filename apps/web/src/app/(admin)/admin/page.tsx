@@ -8,7 +8,10 @@ import {
   CalendarClock,
   FileText,
   GraduationCap,
+  MoreVertical,
+  Pencil,
   ShieldCheck,
+  ShieldOff,
   UserCheck,
   Users,
   UserX,
@@ -60,8 +63,28 @@ export default function AdminPortalPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingUser, setEditingUser] = useState<AdminUserRow | null>(null);
+  const [openMenuUserId, setOpenMenuUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!openMenuUserId) return;
+    function closeMenu(e: MouseEvent) {
+      const target = e.target as HTMLElement | null;
+      if (!target?.closest('[data-user-menu]')) {
+        setOpenMenuUserId(null);
+      }
+    }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpenMenuUserId(null);
+    }
+    document.addEventListener('mousedown', closeMenu);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', closeMenu);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [openMenuUserId]);
 
   const loadData = useCallback(async () => {
     try {
@@ -278,7 +301,7 @@ export default function AdminPortalPage() {
                 key={stat.label}
                 type="button"
                 onClick={stat.onClick}
-                className={`waka-manuscript-card group cursor-pointer rounded-2xl p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B89552]/70 hover:bg-white/85 hover:shadow-lg ${
+                className={`waka-manuscript-card group cursor-pointer touch-manipulation rounded-2xl p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B89552]/70 hover:bg-white/85 hover:shadow-lg active:scale-[0.98] sm:p-5 ${
                   stat.active ? 'ring-2 ring-[#244C3A]/35 border-[#244C3A]/40' : ''
                 }`}
               >
@@ -286,7 +309,7 @@ export default function AdminPortalPage() {
                   <span className="text-xs font-medium uppercase tracking-wider text-[#626862]">
                     {stat.label}
                   </span>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#244C3A]/8 text-[#244C3A] transition-colors group-hover:bg-[#244C3A] group-hover:text-[#FAF8F2]">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#244C3A]/8 text-[#244C3A] transition-colors group-hover:bg-[#244C3A] group-hover:text-[#FAF8F2]">
                     <Icon className="h-3.5 w-3.5" />
                   </span>
                 </div>
@@ -294,7 +317,7 @@ export default function AdminPortalPage() {
                   <div className="font-serif-waka text-3xl font-semibold text-[#244C3A]">
                     {stat.value}
                   </div>
-                  <ArrowUpRight className="h-4 w-4 text-[#B89552] opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                  <ArrowUpRight className="h-4 w-4 text-[#B89552] opacity-60 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 sm:opacity-0" />
                 </div>
               </button>
             );
@@ -334,7 +357,124 @@ export default function AdminPortalPage() {
               </select>
             </div>
 
-            <div className="waka-manuscript-card overflow-hidden rounded-2xl">
+            {/* Mobile User Cards */}
+            <div className="space-y-3 md:hidden">
+              {users.length === 0 ? (
+                <div className="waka-manuscript-card rounded-2xl px-5 py-10 text-center text-sm text-[#626862]">
+                  {t.admin.users.empty}
+                </div>
+              ) : (
+                users.map((user) => {
+                  const menuOpen = openMenuUserId === user.id;
+                  return (
+                    <div key={user.id} className="waka-manuscript-card relative rounded-2xl p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate font-medium text-[#292D29]">{user.fullName}</div>
+                          <div className="truncate text-xs text-[#626862]">{user.email}</div>
+                        </div>
+
+                        <div data-user-menu className="relative shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setOpenMenuUserId(menuOpen ? null : user.id)}
+                            aria-expanded={menuOpen}
+                            aria-label={`${t.common.actions} for ${user.fullName}`}
+                            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#E5DFD0]/80 bg-white/75 text-[#292D29] transition hover:border-[#B89552]"
+                          >
+                            <MoreVertical className="h-4 w-4" />
+                          </button>
+
+                          {menuOpen && (
+                            <div className="waka-manuscript-card absolute right-0 z-30 mt-1.5 w-48 rounded-xl p-1.5 shadow-xl">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMenuUserId(null);
+                                  setEditingUser(user);
+                                }}
+                                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#292D29] hover:bg-white/80"
+                              >
+                                <Pencil className="h-3.5 w-3.5 text-[#244C3A]" />
+                                <span>{t.common.edit}</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={user.activeSessions === 0}
+                                onClick={() => {
+                                  setOpenMenuUserId(null);
+                                  handleRevokeSessions(user);
+                                }}
+                                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#292D29] hover:bg-white/80 disabled:opacity-40"
+                              >
+                                <ShieldOff className="h-3.5 w-3.5 text-[#B89552]" />
+                                <span>{t.admin.users.revokeSessions}</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={user.id === me?.id}
+                                onClick={() => {
+                                  setOpenMenuUserId(null);
+                                  handleToggleStatus(user);
+                                }}
+                                className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold disabled:opacity-40 ${
+                                  user.status === UserStatus.ACTIVE
+                                    ? 'text-red-700 hover:bg-red-50/80'
+                                    : 'text-[#244C3A] hover:bg-[#244C3A]/10'
+                                }`}
+                              >
+                                {user.status === UserStatus.ACTIVE ? (
+                                  <UserX className="h-3.5 w-3.5" />
+                                ) : (
+                                  <UserCheck className="h-3.5 w-3.5" />
+                                )}
+                                <span>
+                                  {user.status === UserStatus.ACTIVE
+                                    ? t.admin.users.suspend
+                                    : t.admin.users.activate}
+                                </span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                        {user.roles.map((role) => (
+                          <span
+                            key={role}
+                            className="rounded-lg bg-[#F3ECDC] px-2 py-0.5 text-[11px] font-medium text-[#244C3A]"
+                          >
+                            {role}
+                          </span>
+                        ))}
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                            user.status === UserStatus.ACTIVE
+                              ? 'bg-[#244C3A]/10 text-[#244C3A]'
+                              : 'bg-red-100 text-red-800'
+                          }`}
+                        >
+                          {user.status}
+                        </span>
+                      </div>
+
+                      <div className="mt-2.5 flex items-center justify-between border-t border-[#E5DFD0]/60 pt-2 text-[11px] text-[#626862]">
+                        <span>
+                          {t.admin.users.colSessions}: {user.activeSessions}
+                        </span>
+                        <span>
+                          {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : t.common.never}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Desktop User Table */}
+            <div className="waka-manuscript-card hidden rounded-2xl md:block">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-[#E5DFD0] bg-[#F4EFE3]/60 text-xs font-semibold uppercase tracking-wider text-[#626862]">
                   <tr>
@@ -354,72 +494,109 @@ export default function AdminPortalPage() {
                       </td>
                     </tr>
                   ) : (
-                    users.map((user) => (
-                      <tr key={user.id} className="hover:bg-[#FAF8F2]/60">
-                        <td className="px-5 py-3.5">
-                          <div className="font-medium text-[#292D29]">{user.fullName}</div>
-                          <div className="text-xs text-[#626862]">{user.email}</div>
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <div className="flex flex-wrap gap-1.5">
-                            {user.roles.map((role) => (
-                              <span
-                                key={role}
-                                className="rounded-lg bg-[#F3ECDC] px-2.5 py-0.5 text-xs font-medium text-[#244C3A]"
+                    users.map((user) => {
+                      const menuOpen = openMenuUserId === user.id;
+                      return (
+                        <tr key={user.id} className="hover:bg-[#FAF8F2]/60">
+                          <td className="px-5 py-3.5">
+                            <div className="font-medium text-[#292D29]">{user.fullName}</div>
+                            <div className="text-xs text-[#626862]">{user.email}</div>
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <div className="flex flex-wrap gap-1.5">
+                              {user.roles.map((role) => (
+                                <span
+                                  key={role}
+                                  className="rounded-lg bg-[#F3ECDC] px-2.5 py-0.5 text-xs font-medium text-[#244C3A]"
+                                >
+                                  {role}
+                                </span>
+                              ))}
+                            </div>
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span
+                              className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                                user.status === UserStatus.ACTIVE
+                                  ? 'bg-[#244C3A]/10 text-[#244C3A]'
+                                  : 'bg-red-100 text-red-800'
+                              }`}
+                            >
+                              {user.status}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5 text-[#292D29]">{user.activeSessions}</td>
+                          <td className="px-5 py-3.5 text-xs text-[#626862]">
+                            {user.lastLogin ? new Date(user.lastLogin).toLocaleString() : t.common.never}
+                          </td>
+                          <td className="px-5 py-3.5 text-right">
+                            <div data-user-menu className="relative inline-block text-left">
+                              <button
+                                type="button"
+                                onClick={() => setOpenMenuUserId(menuOpen ? null : user.id)}
+                                aria-expanded={menuOpen}
+                                aria-label={`${t.common.actions} for ${user.fullName}`}
+                                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[#E5DFD0]/80 bg-white/70 text-[#292D29] transition hover:border-[#B89552] hover:bg-white"
                               >
-                                {role}
-                              </span>
-                            ))}
-                          </div>
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <span
-                            className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                              user.status === UserStatus.ACTIVE
-                                ? 'bg-[#244C3A]/10 text-[#244C3A]'
-                                : 'bg-red-100 text-red-800'
-                            }`}
-                          >
-                            {user.status}
-                          </span>
-                        </td>
-                        <td className="px-5 py-3.5 text-[#292D29]">{user.activeSessions}</td>
-                        <td className="px-5 py-3.5 text-xs text-[#626862]">
-                          {user.lastLogin ? new Date(user.lastLogin).toLocaleString() : t.common.never}
-                        </td>
-                        <td className="space-x-2 px-5 py-3.5 text-right">
-                          <button
-                            type="button"
-                            onClick={() => setEditingUser(user)}
-                            className="rounded-lg border border-[#E5DFD0] px-2.5 py-1.5 text-xs font-medium text-[#292D29] hover:border-[#B89552]"
-                          >
-                            {t.common.edit}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleRevokeSessions(user)}
-                            disabled={user.activeSessions === 0}
-                            className="rounded-lg border border-[#E5DFD0] px-2.5 py-1.5 text-xs font-medium text-[#292D29] hover:border-[#B89552] disabled:opacity-40"
-                          >
-                            {t.admin.users.revokeSessions}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleToggleStatus(user)}
-                            disabled={user.id === me?.id}
-                            className={`rounded-lg px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40 ${
-                              user.status === UserStatus.ACTIVE
-                                ? 'bg-red-700 hover:bg-red-800'
-                                : 'bg-[#244C3A] hover:bg-[#1B3B2D]'
-                            }`}
-                          >
-                            {user.status === UserStatus.ACTIVE
-                              ? t.admin.users.suspend
-                              : t.admin.users.activate}
-                          </button>
-                        </td>
-                      </tr>
-                    ))
+                                <MoreVertical className="h-4 w-4" />
+                              </button>
+
+                              {menuOpen && (
+                                <div className="waka-manuscript-card absolute right-0 z-30 mt-1.5 w-48 rounded-xl p-1.5 shadow-xl">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenMenuUserId(null);
+                                      setEditingUser(user);
+                                    }}
+                                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#292D29] hover:bg-white/80"
+                                  >
+                                    <Pencil className="h-3.5 w-3.5 text-[#244C3A]" />
+                                    <span>{t.common.edit}</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={user.activeSessions === 0}
+                                    onClick={() => {
+                                      setOpenMenuUserId(null);
+                                      handleRevokeSessions(user);
+                                    }}
+                                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#292D29] hover:bg-white/80 disabled:opacity-40"
+                                  >
+                                    <ShieldOff className="h-3.5 w-3.5 text-[#B89552]" />
+                                    <span>{t.admin.users.revokeSessions}</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={user.id === me?.id}
+                                    onClick={() => {
+                                      setOpenMenuUserId(null);
+                                      handleToggleStatus(user);
+                                    }}
+                                    className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold disabled:opacity-40 ${
+                                      user.status === UserStatus.ACTIVE
+                                        ? 'text-red-700 hover:bg-red-50/80'
+                                        : 'text-[#244C3A] hover:bg-[#244C3A]/10'
+                                    }`}
+                                  >
+                                    {user.status === UserStatus.ACTIVE ? (
+                                      <UserX className="h-3.5 w-3.5" />
+                                    ) : (
+                                      <UserCheck className="h-3.5 w-3.5" />
+                                    )}
+                                    <span>
+                                      {user.status === UserStatus.ACTIVE
+                                        ? t.admin.users.suspend
+                                        : t.admin.users.activate}
+                                    </span>
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
                   )}
                 </tbody>
               </table>
