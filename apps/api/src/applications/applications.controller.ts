@@ -22,6 +22,7 @@ export class ApplicationsController {
       desiredSubject?: string;
       learningMethod?: string;
       paymentAbility?: string;
+      scholarshipReason?: string;
       receiptData?: string;
     },
   ) {

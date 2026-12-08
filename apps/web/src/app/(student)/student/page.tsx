@@ -7,14 +7,18 @@ import {
   BookOpen,
   CalendarDays,
   Compass,
+  CreditCard,
   FileText,
   History,
   PlayCircle,
   RefreshCw,
+  Upload,
+  X,
 } from 'lucide-react';
 import { io } from 'socket.io-client';
 import { AuthUser, RoleName } from '@eotc/shared-types';
 import { apiFetch, ApiError } from '@/lib/api';
+import { compressReceiptImage } from '@/lib/imageUpload';
 import { PortalShell } from '@/components/PortalShell';
 import { WakaLoader } from '@/components/WakaLoader';
 import { VideoPlayerModal } from '@/components/VideoPlayerModal';
@@ -66,13 +70,32 @@ interface CatalogData {
   allTeachers: { id: string; fullName: string; email: string }[];
 }
 
+interface StudentTuitionReceipt {
+  id: string;
+  billingMonth: string;
+  amountLabel: string;
+  receiptData: string;
+  note: string | null;
+  status: string;
+  createdAt: string;
+}
+
 export default function StudentPortalPage() {
   const { t, locale } = useI18n();
   const router = useRouter();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [data, setData] = useState<StudentDashboardData | null>(null);
   const [catalog, setCatalog] = useState<CatalogData | null>(null);
-  const [tab, setTab] = useState<'timetable' | 'enroll' | 'recordings' | 'materials'>('timetable');
+  const [tuitionReceipts, setTuitionReceipts] = useState<StudentTuitionReceipt[]>([]);
+  const [tab, setTab] = useState<'timetable' | 'enroll' | 'recordings' | 'materials' | 'tuition'>(
+    'timetable',
+  );
+  const [billingMonth, setBillingMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [amountLabel, setAmountLabel] = useState('3000 ETB');
+  const [tuitionNote, setTuitionNote] = useState('');
+  const [receiptData, setReceiptData] = useState<string | null>(null);
+  const [receiptName, setReceiptName] = useState<string | null>(null);
+  const [submittingTuition, setSubmittingTuition] = useState(false);
   const [selectedTeacherBySubject, setSelectedTeacherBySubject] = useState<Record<string, string>>(
     {},
   );
@@ -92,12 +115,14 @@ export default function StudentPortalPage() {
         return;
       }
       setUser(me);
-      const [dashboard, cat] = await Promise.all([
+      const [dashboard, cat, myTuition] = await Promise.all([
         apiFetch<StudentDashboardData>('/student/dashboard'),
         apiFetch<CatalogData>('/student/catalog'),
+        apiFetch<StudentTuitionReceipt[]>('/tuition/my').catch(() => []),
       ]);
       setData(dashboard);
       setCatalog(cat);
+      setTuitionReceipts(myTuition);
     } catch (err) {
       if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
         router.push('/login');
@@ -187,6 +212,7 @@ export default function StudentPortalPage() {
           { id: 'enroll', label: t.student.tabs.enroll, icon: Compass },
           { id: 'recordings', label: t.student.tabs.recordings, icon: PlayCircle },
           { id: 'materials', label: t.student.tabs.materials, icon: FileText },
+          { id: 'tuition', label: locale === 'am' ? 'ወርኃዊ ክፍያ' : 'Tuition', icon: CreditCard },
         ]}
       >
         {error && (
@@ -530,6 +556,213 @@ export default function StudentPortalPage() {
               </div>
             )}
           </section>
+        )}
+
+        {tab === 'tuition' && (
+          <div className="space-y-6">
+            <section className="waka-manuscript-card rounded-2xl p-6">
+              <h2 className="font-serif-waka text-lg font-semibold text-[#244C3A]">
+                {locale === 'am' ? 'ወርኃዊ የድኅረ ክፍያ ደረሰኝ መላኪያ' : 'Monthly Post-Payment Receipt'}
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#626862]">
+                {locale === 'am'
+                  ? 'ክፍያው ድኅረ ክፍያ ነው (የመጀመሪያውን ሙሉ ወር ትምህርት ከጨረሱ በኋላ ከ20-30 ባለው ጊዜ ውስጥ)። ከኢትዮጵያ፦ 3000 ETB / ወር፣ ከኢትዮጵያ ውጪ፦ $40 / ወር።'
+                  : 'Tuition is post-paid between the 20th and 30th after your first full month of classes. Ethiopia: 3,000 ETB / month · Outside Ethiopia: $40 / month.'}
+              </p>
+
+              <div className="mt-3 rounded-xl border border-[#B89552]/40 bg-[#F3ECDC]/65 p-3 text-xs">
+                <div className="font-semibold text-[#244C3A]">
+                  {locale === 'am' ? 'ንግድ ባንክ (CBE) አካውንት' : 'Commercial Bank of Ethiopia (CBE)'}
+                </div>
+                <div className="mt-0.5 font-mono text-sm font-bold text-[#292D29]">
+                  1000267314393 — Biruk Abera
+                </div>
+              </div>
+
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!receiptData) {
+                    setFeedback(
+                      locale === 'am'
+                        ? 'እባክዎ የክፍያ ደረሰኝ ፎቶ ይምረጡ።'
+                        : 'Please attach a payment receipt image.',
+                    );
+                    return;
+                  }
+                  setSubmittingTuition(true);
+                  try {
+                    await apiFetch('/tuition', {
+                      method: 'POST',
+                      body: JSON.stringify({
+                        billingMonth,
+                        amountLabel,
+                        receiptData,
+                        note: tuitionNote || undefined,
+                      }),
+                    });
+                    setReceiptData(null);
+                    setReceiptName(null);
+                    setTuitionNote('');
+                    setFeedback(
+                      locale === 'am'
+                        ? 'የክፍያ ደረሰኙ ተልኳል። አስተዳደሩ ያረጋግጠዋል።'
+                        : 'Payment receipt submitted for verification.',
+                    );
+                    await load();
+                  } catch (err) {
+                    setFeedback(err instanceof ApiError ? err.message : 'Failed to submit receipt');
+                  } finally {
+                    setSubmittingTuition(false);
+                  }
+                }}
+                className="mt-5 space-y-4"
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292D29]">
+                      {locale === 'am' ? 'የክፍያ ወር' : 'Billing Month'}
+                    </label>
+                    <input
+                      type="month"
+                      required
+                      value={billingMonth}
+                      onChange={(e) => setBillingMonth(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-[#E5DFD0] bg-white px-3.5 py-2 text-sm focus:border-[#244C3A] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#292D29]">
+                      {locale === 'am' ? 'የተከፈለው መጠን' : 'Amount Paid'}
+                    </label>
+                    <select
+                      value={amountLabel}
+                      onChange={(e) => setAmountLabel(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-[#E5DFD0] bg-white px-3.5 py-2 text-sm focus:border-[#244C3A] focus:outline-none"
+                    >
+                      <option value="3000 ETB">3000 ETB ({locale === 'am' ? 'ኢትዮጵያ' : 'Ethiopia'})</option>
+                      <option value="$40">$40 ({locale === 'am' ? 'ውጪ አገር' : 'International'})</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#292D29]">
+                    {locale === 'am' ? 'ማስታወሻ (አማራጭ)' : 'Note / Transaction Reference (Optional)'}
+                  </label>
+                  <input
+                    type="text"
+                    value={tuitionNote}
+                    onChange={(e) => setTuitionNote(e.target.value)}
+                    placeholder="FT..."
+                    className="mt-1.5 w-full rounded-xl border border-[#E5DFD0] bg-white px-3.5 py-2 text-sm focus:border-[#244C3A] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#292D29]">
+                    {locale === 'am' ? 'የክፍያ ደረሰኝ / Screenshot *' : 'Receipt Image / Screenshot *'}
+                  </label>
+                  {receiptData ? (
+                    <div className="mt-2 flex items-center gap-3 rounded-xl border border-[#E5DFD0] bg-white p-2.5">
+                      <img
+                        src={receiptData}
+                        alt="Receipt preview"
+                        className="h-14 w-14 rounded-lg border border-[#E5DFD0] object-cover"
+                      />
+                      <div className="min-w-0 flex-1 truncate text-xs font-medium text-[#292D29]">
+                        {receiptName || 'receipt.jpg'}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReceiptData(null);
+                          setReceiptName(null);
+                        }}
+                        className="rounded-lg p-1.5 text-[#626862] hover:text-red-700"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#B89552] bg-white/80 px-4 py-3 text-xs font-medium text-[#244C3A] hover:bg-white">
+                      <Upload className="h-4 w-4" />
+                      <span>{locale === 'am' ? 'የደረሰኝ ፎቶ ይምረጡ' : 'Choose receipt image'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          compressReceiptImage(
+                            file,
+                            (dataUrl, name) => {
+                              setReceiptData(dataUrl);
+                              setReceiptName(name);
+                            },
+                            (msg) => setFeedback(msg),
+                          );
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submittingTuition}
+                  className="rounded-xl bg-[#244C3A] px-5 py-2.5 text-xs font-semibold text-[#FAF8F2] transition hover:bg-[#1B3B2D] disabled:opacity-50"
+                >
+                  {submittingTuition
+                    ? locale === 'am'
+                      ? 'በመላክ ላይ...'
+                      : 'Submitting...'
+                    : locale === 'am'
+                      ? 'ደረሰኝ ላክ'
+                      : 'Submit Receipt'}
+                </button>
+              </form>
+            </section>
+
+            <section className="waka-manuscript-card rounded-2xl p-6">
+              <h3 className="font-serif-waka text-lg font-semibold text-[#292D29]">
+                {locale === 'am' ? 'የተላኩ ደረሰኞች' : 'Submitted Receipts'}
+              </h3>
+              {tuitionReceipts.length === 0 ? (
+                <p className="mt-3 text-sm text-[#626862]">
+                  {locale === 'am' ? 'እስካሁን የተላከ የክፍያ ደረሰኝ የለም።' : 'No tuition receipts submitted yet.'}
+                </p>
+              ) : (
+                <div className="mt-4 divide-y divide-[#E5DFD0]/70 text-sm">
+                  {tuitionReceipts.map((r) => (
+                    <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                      <div>
+                        <div className="font-medium text-[#292D29]">
+                          {r.billingMonth} · {r.amountLabel}
+                        </div>
+                        <div className="text-xs text-[#626862]">
+                          {new Date(r.createdAt).toLocaleDateString()}
+                          {r.note ? ` · ${r.note}` : ''}
+                        </div>
+                      </div>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                          r.status === 'VERIFIED'
+                            ? 'bg-[#244C3A]/10 text-[#244C3A]'
+                            : r.status === 'REJECTED'
+                              ? 'bg-red-100 text-red-800'
+                              : 'bg-[#F3ECDC] text-[#244C3A]'
+                        }`}
+                      >
+                        {r.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
         )}
       </PortalShell>
 

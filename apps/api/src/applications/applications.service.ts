@@ -13,6 +13,7 @@ export interface RegistrationApplicationRow {
   desiredSubject: string;
   learningMethod: string;
   paymentAbility: string;
+  scholarshipReason: string | null;
   receiptData: string | null;
   status: string;
   createdAt: Date;
@@ -35,6 +36,7 @@ export class ApplicationsService implements OnModuleInit {
         desired_subject TEXT NOT NULL,
         learning_method TEXT NOT NULL,
         payment_ability TEXT NOT NULL,
+        scholarship_reason TEXT,
         receipt_data TEXT,
         status TEXT NOT NULL DEFAULT 'PENDING',
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -43,6 +45,10 @@ export class ApplicationsService implements OnModuleInit {
     await this.prisma.$executeRawUnsafe(`
       ALTER TABLE registration_applications
       ADD COLUMN IF NOT EXISTS receipt_data TEXT;
+    `);
+    await this.prisma.$executeRawUnsafe(`
+      ALTER TABLE registration_applications
+      ADD COLUMN IF NOT EXISTS scholarship_reason TEXT;
     `);
   }
 
@@ -56,6 +62,7 @@ export class ApplicationsService implements OnModuleInit {
     desiredSubject?: string;
     learningMethod?: string;
     paymentAbility?: string;
+    scholarshipReason?: string;
     receiptData?: string;
   }) {
     const fullName = input.fullName?.trim();
@@ -66,6 +73,7 @@ export class ApplicationsService implements OnModuleInit {
     const desiredSubject = input.desiredSubject?.trim();
     const learningMethod = input.learningMethod?.trim();
     const paymentAbility = input.paymentAbility?.trim();
+    const scholarshipReason = input.scholarshipReason?.trim() || null;
     const email = input.email?.trim() || null;
     const receiptData = input.receiptData?.trim() || null;
 
@@ -86,12 +94,18 @@ export class ApplicationsService implements OnModuleInit {
       throw new BadRequestException('All required registration fields must be filled.');
     }
 
+    if (paymentAbility.includes('ነፃ') && !scholarshipReason) {
+      throw new BadRequestException(
+        'Please provide a brief explanation and reference for free scholarship verification.',
+      );
+    }
+
     const id = crypto.randomUUID();
     await this.prisma.$executeRawUnsafe(
       `INSERT INTO registration_applications (
         id, full_name, telegram_phone, email, gender, address,
-        previous_education, desired_subject, learning_method, payment_ability, receipt_data, status
-      ) VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'PENDING')`,
+        previous_education, desired_subject, learning_method, payment_ability, scholarship_reason, receipt_data, status
+      ) VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'PENDING')`,
       id,
       fullName,
       telegramPhone,
@@ -102,6 +116,7 @@ export class ApplicationsService implements OnModuleInit {
       desiredSubject,
       learningMethod,
       paymentAbility,
+      scholarshipReason,
       receiptData,
     );
 
@@ -121,6 +136,7 @@ export class ApplicationsService implements OnModuleInit {
         desired_subject AS "desiredSubject",
         learning_method AS "learningMethod",
         payment_ability AS "paymentAbility",
+        scholarship_reason AS "scholarshipReason",
         receipt_data AS "receiptData",
         status,
         created_at AS "createdAt"

@@ -7,6 +7,7 @@ import {
   BookOpen,
   CalendarClock,
   ClipboardList,
+  CreditCard,
   FileText,
   GraduationCap,
   MoreVertical,
@@ -57,7 +58,21 @@ interface RegistrationApplicationItem {
   desiredSubject: string;
   learningMethod: string;
   paymentAbility: string;
+  scholarshipReason: string | null;
   receiptData: string | null;
+  status: string;
+  createdAt: string;
+}
+
+interface AdminTuitionReceipt {
+  id: string;
+  studentId: string;
+  studentName: string | null;
+  studentEmail: string | null;
+  billingMonth: string;
+  amountLabel: string;
+  receiptData: string;
+  note: string | null;
   status: string;
   createdAt: string;
 }
@@ -74,8 +89,9 @@ export default function AdminPortalPage() {
   const [recordings, setRecordings] = useState<AdminRecordingRow[]>([]);
   const [materials, setMaterials] = useState<AdminMaterialRow[]>([]);
   const [applications, setApplications] = useState<RegistrationApplicationItem[]>([]);
+  const [tuitionReceipts, setTuitionReceipts] = useState<AdminTuitionReceipt[]>([]);
   const [activeTab, setActiveTab] = useState<
-    'users' | 'applications' | 'academics' | 'scheduling' | 'recordings' | 'materials' | 'audit'
+    'users' | 'applications' | 'tuition' | 'academics' | 'scheduling' | 'recordings' | 'materials' | 'audit'
   >('users');
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
@@ -124,7 +140,7 @@ export default function AdminPortalPage() {
       if (statusFilter) params.set('status', statusFilter);
       if (search.trim()) params.set('search', search.trim());
 
-      const [userList, logs, deptList, enrollmentList, classList, recList, matList, appList] =
+      const [userList, logs, deptList, enrollmentList, classList, recList, matList, appList, tuitionList] =
         await Promise.all([
           apiFetch<AdminUserRow[]>(`/users?${params.toString()}`),
           apiFetch<AuditLogItem[]>('/audit-logs?limit=50'),
@@ -134,6 +150,7 @@ export default function AdminPortalPage() {
           apiFetch<AdminRecordingRow[]>('/recordings'),
           apiFetch<AdminMaterialRow[]>('/materials'),
           apiFetch<RegistrationApplicationItem[]>('/applications').catch(() => []),
+          apiFetch<AdminTuitionReceipt[]>('/tuition').catch(() => []),
         ]);
 
       setUsers(userList);
@@ -144,6 +161,7 @@ export default function AdminPortalPage() {
       setRecordings(recList);
       setMaterials(matList);
       setApplications(appList);
+      setTuitionReceipts(tuitionList);
     } catch (err) {
       if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
         router.push('/login');
@@ -228,6 +246,11 @@ export default function AdminPortalPage() {
             id: 'applications',
             label: locale === 'am' ? 'የተማሪ ማመልከቻዎች' : 'Applications',
             icon: ClipboardList,
+          },
+          {
+            id: 'tuition',
+            label: locale === 'am' ? 'የክፍያ ደረሰኞች' : 'Tuition Receipts',
+            icon: CreditCard,
           },
           { id: 'academics', label: t.admin.tabs.academics, icon: GraduationCap },
           { id: 'scheduling', label: t.admin.tabs.scheduling, icon: CalendarClock },
@@ -765,6 +788,17 @@ export default function AdminPortalPage() {
                     </div>
                   </div>
 
+                  {app.scholarshipReason && (
+                    <div className="mt-3 rounded-xl border border-[#B89552]/40 bg-[#F3ECDC]/60 p-3 text-xs text-[#292D29]">
+                      <div className="font-semibold text-[#244C3A]">
+                        {locale === 'am'
+                          ? 'የነፃ ትምህርት ማረጋገጫ ምክንያት'
+                          : 'Scholarship Verification Note'}
+                      </div>
+                      <p className="mt-1 whitespace-pre-wrap">{app.scholarshipReason}</p>
+                    </div>
+                  )}
+
                   {app.receiptData && (
                     <div className="mt-3 border-t border-[#E5DFD0]/70 pt-3">
                       <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#626862]">
@@ -775,6 +809,90 @@ export default function AdminPortalPage() {
                           src={app.receiptData}
                           alt={`Receipt for ${app.fullName}`}
                           className="h-28 w-auto rounded-xl border border-[#E5DFD0] object-cover shadow-xs transition hover:opacity-90"
+                        />
+                      </a>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </section>
+        )}
+        {activeTab === 'tuition' && (
+          <section className="space-y-4">
+            {tuitionReceipts.length === 0 ? (
+              <div className="waka-manuscript-card rounded-2xl px-5 py-10 text-center text-sm text-[#626862]">
+                {locale === 'am' ? 'እስካሁን የተላከ የክፍያ ደረሰኝ የለም።' : 'No tuition receipts uploaded yet.'}
+              </div>
+            ) : (
+              tuitionReceipts.map((r) => (
+                <div key={r.id} className="waka-manuscript-card rounded-2xl p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-serif-waka text-lg font-semibold text-[#292D29]">
+                          {r.studentName || 'Student'}
+                        </h3>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            r.status === 'VERIFIED'
+                              ? 'bg-[#244C3A]/10 text-[#244C3A]'
+                              : r.status === 'REJECTED'
+                                ? 'bg-red-100 text-red-800'
+                                : 'bg-[#F3ECDC] text-[#244C3A]'
+                          }`}
+                        >
+                          {r.status}
+                        </span>
+                      </div>
+                      <div className="text-xs text-[#626862]">
+                        {r.studentEmail ? `${r.studentEmail} · ` : ''}
+                        {r.billingMonth} · <strong className="text-[#244C3A]">{r.amountLabel}</strong>
+                        {r.note ? ` · ${r.note}` : ''}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {r.status !== 'VERIFIED' && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await apiFetch(`/tuition/${r.id}/status`, {
+                              method: 'PATCH',
+                              body: JSON.stringify({ status: 'VERIFIED' }),
+                            });
+                            await loadData();
+                          }}
+                          className="rounded-xl bg-[#244C3A] px-3.5 py-1.5 text-xs font-semibold text-[#FAF8F2] hover:bg-[#1B3B2D]"
+                        >
+                          {locale === 'am' ? 'አረጋግጥ' : 'Verify'}
+                        </button>
+                      )}
+                      {r.status !== 'REJECTED' && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await apiFetch(`/tuition/${r.id}/status`, {
+                              method: 'PATCH',
+                              body: JSON.stringify({ status: 'REJECTED' }),
+                            });
+                            await loadData();
+                          }}
+                          className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
+                        >
+                          {locale === 'am' ? 'ውድቅ አድርግ' : 'Reject'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {r.receiptData && (
+                    <div className="mt-3 border-t border-[#E5DFD0]/70 pt-3">
+                      <a href={r.receiptData} target="_blank" rel="noreferrer" className="inline-block">
+                        <img
+                          src={r.receiptData}
+                          alt={`Tuition receipt for ${r.studentName || 'student'}`}
+                          className="h-32 w-auto rounded-xl border border-[#E5DFD0] object-cover shadow-xs transition hover:opacity-90"
                         />
                       </a>
                     </div>

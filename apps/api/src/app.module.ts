@@ -11,6 +11,7 @@ import { ClassroomsModule } from './classrooms/classrooms.module';
 import { RecordingsModule } from './recordings/recordings.module';
 import { MaterialsModule } from './materials/materials.module';
 import { ApplicationsModule } from './applications/applications.module';
+import { TuitionModule } from './tuition/tuition.module';
 import { HealthController } from './health/health.controller';
 
 @Module({
@@ -27,6 +28,7 @@ import { HealthController } from './health/health.controller';
     RecordingsModule,
     MaterialsModule,
     ApplicationsModule,
+    TuitionModule,
   ],
   controllers: [HealthController],
 })

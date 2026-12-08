@@ -10,8 +10,6 @@ import {
   Info,
   Radio,
   ShieldAlert,
-  Upload,
-  X,
 } from 'lucide-react';
 import { apiFetch, ApiError } from '@/lib/api';
 import { LanguageSwitcher, useI18n } from '@/lib/i18n';
@@ -30,41 +28,11 @@ export default function RegisterPage() {
   const [desiredSubject, setDesiredSubject] = useState('');
   const [learningMethod, setLearningMethod] = useState('');
   const [paymentAbility, setPaymentAbility] = useState('');
-  const [receiptData, setReceiptData] = useState<string | null>(null);
-  const [receiptName, setReceiptName] = useState<string | null>(null);
+  const [scholarshipReason, setScholarshipReason] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
-
-  function handleReceiptChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 8 * 1024 * 1024) {
-      setError(isAm ? 'የፋይሉ መጠን ከ8MB መብለጥ የለበትም።' : 'File size must be under 8MB.');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const maxW = 1200;
-        const scale = img.width > maxW ? maxW / img.width : 1;
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          setReceiptData(canvas.toDataURL('image/jpeg', 0.78));
-          setReceiptName(file.name);
-        }
-      };
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -83,7 +51,10 @@ export default function RegisterPage() {
           desiredSubject,
           learningMethod,
           paymentAbility,
-          receiptData: receiptData || undefined,
+          scholarshipReason:
+            paymentAbility === 'አይ መክፈል አልችልም በነፃ ይደረግልኝ።'
+              ? scholarshipReason
+              : undefined,
         }),
       });
       setSubmittedId(res.id);
@@ -280,8 +251,8 @@ export default function RegisterPage() {
               </ul>
               <p className="pt-1 text-xs text-[#626862]">
                 {isAm
-                  ? 'መቼ እንክፈል፦ ትምህርቱን ከተከታተሉ በኋላ በሀገር ውስጥ ያሉ ወሩ ሲያልቅ ከ20-30 ባለው ጊዜ ውስጥ በየወሩ ይከፍላሉ። ከሀገር ውጪ ያሉ ደግሞ በተመረጠው የክፍያ ጊዜ መጨረሻ (በወር፣ በ3 ወር ወይም በ6 ወር) ይከፍላሉ።'
-                  : 'Schedule: Payment is post-paid after completing lessons—local students pay monthly between the 20th and 30th at the end of each month, and international students pay at the end of their selected billing period.'}
+                  ? 'መቼ እንክፈል፦ ክፍያው ድኅረ ክፍያ ስለሆነ የመጀመሪያው ክፍያ የመጀመሪያውን ሙሉ ወር ትምህርት ከጨረሱ በኋላ ከ20-30 ባለው ጊዜ ውስጥ (ከወሩ 15ኛ ቀን በኋላ ከተመዘገቡ ከቀጣዩ ሙሉ ወር ጀምሮ) በተማሪዎች መግቢያ (Student Portal) በኩል የክፍያ ደረሰኙን በመጫን ይፈጸማል።'
+                  : 'Schedule (Post-payment): Your first payment is due between the 20th and 30th of your first full month of classes (students joining after the 15th are billed starting the next full month). Receipts are uploaded inside your Student Portal.'}
               </p>
               <div className="rounded-lg border border-[#B89552]/40 bg-[#F3ECDC]/70 p-2.5 text-xs">
                 <div className="font-semibold text-[#244C3A]">
@@ -573,60 +544,30 @@ export default function RegisterPage() {
                 </div>
               </div>
 
-              {paymentAbility === 'አዎ እችላለሁ።' && (
+              {paymentAbility === 'አይ መክፈል አልችልም በነፃ ይደረግልኝ።' && (
                 <div className="rounded-2xl border border-[#B89552]/40 bg-[#F3ECDC]/45 p-4">
                   <label className="block text-xs font-semibold text-[#244C3A]">
                     {isAm
-                      ? 'የክፍያ ደረሰኝ / Screenshot ይጫኑ (አማራጭ)'
-                      : 'Upload Payment Receipt / Screenshot (Optional)'}
+                      ? 'የነፃ ትምህርት ማረጋገጫ ምክንያት እና መረጃ *'
+                      : 'Free Scholarship Verification Reason & Reference *'}
                   </label>
                   <p className="mt-0.5 text-[11px] text-[#626862]">
                     {isAm
-                      ? 'ወደ 1000267314393 (Biruk Abera) ከከፈሉ የደረሰኙን ፎቶ እዚህ ይጫኑ።'
-                      : 'If you have transferred to CBE 1000267314393 (Biruk Abera), attach your receipt image here.'}
+                      ? 'የነፃ ዕድል ጥያቄዎች በጥንቃቄ ስለሚጣሩ እባክዎ ሁኔታዎን በአጭሩ ይግለጹ (ካለዎት የአጥቢያ/የመምህር ማረጋገጫ ስልክ ጨምረው ይጻፉ)።'
+                      : 'Scholarship requests are carefully verified before approval. Please briefly explain your situation and include an optional parish/reference contact.'}
                   </p>
-
-                  {receiptData ? (
-                    <div className="mt-3 flex items-center gap-3 rounded-xl border border-[#E5DFD0] bg-white p-2.5">
-                      <img
-                        src={receiptData}
-                        alt="Payment receipt preview"
-                        className="h-14 w-14 rounded-lg border border-[#E5DFD0] object-cover"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-xs font-medium text-[#292D29]">
-                          {receiptName || 'receipt.jpg'}
-                        </div>
-                        <div className="text-[11px] text-[#244C3A]">
-                          {isAm ? 'ለመላክ ዝግጁ ነው' : 'Ready to submit'}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setReceiptData(null);
-                          setReceiptName(null);
-                        }}
-                        className="rounded-lg p-1.5 text-[#626862] hover:bg-[#FAF8F2] hover:text-red-700"
-                        aria-label="Remove receipt"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#B89552] bg-white/80 px-4 py-3 text-xs font-medium text-[#244C3A] transition hover:bg-white">
-                      <Upload className="h-4 w-4" />
-                      <span>
-                        {isAm ? 'የክፍያ ደረሰኝ ፎቶ ይምረጡ' : 'Choose receipt image'}
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleReceiptChange}
-                        className="hidden"
-                      />
-                    </label>
-                  )}
+                  <textarea
+                    required
+                    rows={3}
+                    value={scholarshipReason}
+                    onChange={(e) => setScholarshipReason(e.target.value)}
+                    placeholder={
+                      isAm
+                        ? 'ሁኔታዎን እና ካለ የአጥቢያ ወይም የማረጋገጫ ስልክ ቁጥር እዚህ ይጻፉ...'
+                        : 'Briefly explain your situation and any reference contact...'
+                    }
+                    className="mt-2.5 w-full rounded-xl border border-[#E5DFD0] bg-white/85 px-3.5 py-2.5 text-sm focus:border-[#244C3A] focus:bg-white focus:outline-none"
+                  />
                 </div>
               )}
 
