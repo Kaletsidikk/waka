@@ -9,7 +9,6 @@ import {
   CreditCard,
   Info,
   Radio,
-  Send,
   ShieldAlert,
 } from 'lucide-react';
 import { apiFetch, ApiError } from '@/lib/api';
@@ -113,19 +112,27 @@ export default function RegisterPage() {
             </p>
             <h1 className="font-serif-waka mt-2 text-2xl font-semibold text-[#244C3A] sm:text-3xl">
               {isAm
-                ? 'የውሉደ ያሬድ አብነት ት/ቤት መመዝገቢያ'
-                : 'Wulude Yared Abnet School Registration'}
+                ? 'የዋካ አብነት ት/ቤት መመዝገቢያ'
+                : 'WAKA Abnet School Registration'}
             </h1>
-            <p className="mt-2 text-sm font-medium text-[#292D29]">
-              {isAm
-                ? 'በመምህር ሲራክ ጌትነት የድጓና የዝማሬ መዋስእት መምህር'
-                : 'Led by Memhir Sirak Getnet — Teacher of Digua & Zimare Mewasit'}
-            </p>
             <p className="mt-2 text-xs text-[#626862] sm:text-sm">
               {isAm
-                ? '(ይህን መግለጫ እስከ መጨረሻው ያንቡት።) በአብነት ት/ቤታችን ከመጀመሪያው ከ"በስመ አብ" ጀምሮ 📜 የንባብ፣ 📜 የዜማ፣ 📜 የአቋቋም፣ 📜 የዝማሬ መዋሥእት ትምህርት እየተሰጠ ይገኛል። በማንኛውም ጊዜ አዳዲስ ተማሪዎችን እንቀበላለን።'
-                : '(Please read this entire guide carefully.) From the very beginning ("Besme Ab"), our Abnet School teaches Reading (Nibab), Zema, Aquaquam, and Zimare Mewasit. We welcome new students at any time.'}
+                ? '(ይህን መግለጫ እስከ መጨረሻው ያንቡት።) በዋካ አብነት ት/ቤታችን ከመጀመሪያው ከ"በስመ አብ" ጀምሮ በማንኛውም ጊዜ አዳዲስ ተማሪዎችን እንቀበላለን።'
+                : '(Please read this entire guide carefully.) From the very beginning ("Besme Ab"), WAKA Abnet School welcomes new students at any time.'}
             </p>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              {(isAm
+                ? ['📜 የንባብ', '📜 የዜማ', '📜 የአቋቋም', '📜 የዝማሬ']
+                : ['📜 Nibab (Reading)', '📜 Zema', '📜 Aquaquam', '📜 Zimare']
+              ).map((item) => (
+                <span
+                  key={item}
+                  className="rounded-xl border border-[#E5DFD0] bg-white/80 px-3 py-1.5 text-xs font-semibold text-[#244C3A] sm:text-sm"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -230,15 +237,11 @@ export default function RegisterPage() {
               <ul className="space-y-1 text-[#292D29]">
                 <li>
                   • {isAm ? 'በኢትዮጵያ፦ ' : 'In Ethiopia: '}
-                  <strong>500 ETB</strong> / {isAm ? 'ወር' : 'month'}
+                  <strong>3000 ETB</strong> / {isAm ? 'ወር' : 'month'}
                 </li>
                 <li>
-                  • {isAm ? 'በአፍሪካ አገር እና በዓረብ የሚኖሩ፦ ' : 'Africa & Middle East: '}
-                  <strong>1,000 ETB</strong> / {isAm ? 'ወር' : 'month'}
-                </li>
-                <li>
-                  • {isAm ? 'በአሜሪካ እና በአውሮፓ፦ ' : 'US & Europe: '}
-                  <strong>$30</strong> / {isAm ? 'ወር' : 'month'}
+                  • {isAm ? 'ከኢትዮጵያ ውጪ ለሚኖሩ፦ ' : 'Outside Ethiopia: '}
+                  <strong>$40</strong> / {isAm ? 'ወር' : 'month'}
                 </li>
               </ul>
               <p className="pt-1 text-xs text-[#626862]">
@@ -248,10 +251,12 @@ export default function RegisterPage() {
               </p>
               <div className="rounded-lg border border-[#B89552]/40 bg-[#F3ECDC]/70 p-2.5 text-xs">
                 <div className="font-semibold text-[#244C3A]">
-                  {isAm ? 'አካውንት ቁጥር (ንግድ ባንክ / CBE)' : 'Commercial Bank of Ethiopia (CBE)'}
+                  {isAm ? 'የክፍያ መመሪያ (WAKA)' : 'Payment Details (WAKA)'}
                 </div>
-                <div className="mt-0.5 font-mono text-sm font-bold text-[#292D29]">
-                  1000382014646 — sirak getnet
+                <div className="mt-0.5 text-xs text-[#292D29]">
+                  {isAm
+                    ? 'ምዝገባዎ ከጸደቀ በኋላ የዋካ አስተዳደር የክፍያ ዝርዝሩን በቴሌግራም ይልክልዎታል።'
+                    : 'WAKA Administration will send you the official payment instructions via Telegram once reviewed.'}
                 </div>
               </div>
             </div>
@@ -264,8 +269,8 @@ export default function RegisterPage() {
                 <li>
                   ፩){' '}
                   {isAm
-                    ? 'ክፍያ ስትልኩ መላካችኹን የሚያሳይ ፎቶ ወይም screenshot አንስታችኹ ለየኔታ (@memhir_sirak27) በቴሌግራም መላክ አትርሱ።'
-                    : 'After paying, send a screenshot/photo of your receipt to Memhir Sirak on Telegram (@memhir_sirak27).'}
+                    ? 'ክፍያ ስትልኩ መላካችኹን የሚያሳይ ፎቶ ወይም screenshot አንስታችኹ ለዋካ አስተዳደር በቴሌግራም መላክ አትርሱ።'
+                    : 'After paying, send a screenshot/photo of your receipt to WAKA Administration on Telegram.'}
                 </li>
                 <li>
                   ፪){' '}
@@ -290,8 +295,8 @@ export default function RegisterPage() {
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B89552]" />
                 <span>
                   {isAm
-                    ? 'ፎርሙን ከሞላችኹ በኋላ ወደ ጉባኤው የምትገቡበትን ሊንክ እንልክላችኹ ዘንድ በቴሌግራም በውስጥ መስመር (@memhir_sirak27) እንድታናግሩን እናሳስባለን።'
-                    : 'After submitting this form, please message @memhir_sirak27 on Telegram so we can send you the class group link.'}
+                    ? 'ፎርሙን ከሞላችኹ በኋላ የዋካ አስተዳደር በቴሌግራም ቁጥርዎ ወደ ክፍሉ የምትገቡበትን መረጃ ይልክልዎታል።'
+                    : 'After submitting this form, WAKA Administration will contact you on your Telegram number with access details.'}
                 </span>
               </div>
             </div>
@@ -309,24 +314,21 @@ export default function RegisterPage() {
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#292D29]">
               {isAm
-                ? 'ወደ ጉባኤው የምትገቡበትን ሊንክ እንልክላችኹ ዘንድ በቴሌግራም በውስጥ መስመር (@memhir_sirak27) አናግሩን። ክፍያ ከፈጸሙ የክፍያውን screenshot አብረው ይላኩ።'
-                : 'Please message @memhir_sirak27 on Telegram to receive your classroom/group link (and include your payment screenshot if applicable).'}
+                ? 'የዋካ አስተዳደር ማመልከቻዎን ተመልክቶ በቴሌግራም ቁጥርዎ ወደ ክፍሉ የምትገቡበትን መረጃ ይልክልዎታል።'
+                : 'WAKA Administration will review your application and send your class access details via your Telegram number.'}
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <a
-                href="https://t.me/memhir_sirak27"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#244C3A] px-5 py-2.5 text-sm font-semibold text-[#FAF8F2] transition hover:bg-[#1B3B2D]"
-              >
-                <Send className="h-4 w-4" />
-                @memhir_sirak27
-              </a>
               <Link
                 href="/login"
-                className="rounded-xl border border-[#E5DFD0] bg-white px-5 py-2.5 text-sm font-medium text-[#292D29] transition hover:border-[#B89552]"
+                className="rounded-xl bg-[#244C3A] px-5 py-2.5 text-sm font-semibold text-[#FAF8F2] transition hover:bg-[#1B3B2D]"
               >
                 {isAm ? 'ወደ መግቢያ ሂድ' : 'Go to Sign In'}
+              </Link>
+              <Link
+                href="/"
+                className="rounded-xl border border-[#E5DFD0] bg-white px-5 py-2.5 text-sm font-medium text-[#292D29] transition hover:border-[#B89552]"
+              >
+                {isAm ? 'ወደ ዋናው ገጽ' : 'Back to Home'}
               </Link>
             </div>
           </section>
