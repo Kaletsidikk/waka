@@ -1,17 +1,39 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { LogIn, MoreVertical } from 'lucide-react';
 import { WakaBrand, WakaCrossMark, WakaDivider } from '@/components/WakaMotifs';
 import { LanguageSwitcher, useI18n } from '@/lib/i18n';
 
 export default function HomePage() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function handleOutside(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setMenuOpen(false);
+    }
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [menuOpen]);
 
   return (
     <div className="min-h-screen bg-[#FAF8F2] text-[#292D29]">
       {/* Minimal Header */}
-      <header className="border-b border-[#E5DFD0]/80 bg-[#FAF8F2]/90 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5 sm:px-10">
+      <header className="sticky top-0 z-30 border-b border-[#E5DFD0] bg-white shadow-xs">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-10 sm:py-5">
           <WakaBrand />
 
           <nav className="hidden items-center gap-8 text-sm text-[#626862] sm:flex">
@@ -23,14 +45,48 @@ export default function HomePage() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-3">
-            <LanguageSwitcher verticalOnMobile />
+          {/* Desktop actions */}
+          <div className="hidden items-center gap-3 sm:flex">
+            <LanguageSwitcher />
             <Link
               href="/login"
               className="rounded-xl bg-[#244C3A] px-5 py-2.5 text-sm font-medium text-[#FAF8F2] transition hover:bg-[#1B3B2D]"
             >
               {t.common.signIn}
             </Link>
+          </div>
+
+          {/* Mobile 3-dots menu */}
+          <div ref={menuRef} className="relative sm:hidden">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              aria-label="Open menu"
+              className="flex h-10 w-10 cursor-pointer touch-manipulation items-center justify-center rounded-xl border border-[#E5DFD0] bg-white text-[#292D29] shadow-xs transition hover:border-[#B89552] active:scale-95"
+            >
+              <MoreVertical className="h-5 w-5" />
+            </button>
+
+            {menuOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 z-50 mt-2 w-52 origin-top-right rounded-2xl border border-[#E5DFD0] bg-white p-3 shadow-2xl"
+              >
+                <div className="flex justify-center border-b border-[#E5DFD0] pb-3">
+                  <LanguageSwitcher />
+                </div>
+                <Link
+                  href="/login"
+                  onClick={() => setMenuOpen(false)}
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#244C3A] px-4 py-2.5 text-sm font-medium text-[#FAF8F2] transition hover:bg-[#1B3B2D]"
+                >
+                  <LogIn className="h-4 w-4" />
+                  <span>{t.common.signIn}</span>
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </header>
@@ -107,7 +163,9 @@ export default function HomePage() {
                 <span className="font-serif-waka text-2xl font-semibold text-[#244C3A]">
                   {item.name}
                 </span>
-                <span className="text-sm font-medium text-[#B89552]">{item.ethiopic}</span>
+                {locale === 'en' && (
+                  <span className="text-sm font-medium text-[#B89552]">{item.ethiopic}</span>
+                )}
               </div>
               <p className="text-sm leading-relaxed text-[#626862] sm:col-span-8">
                 {item.description}
