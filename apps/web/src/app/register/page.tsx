@@ -157,7 +157,7 @@ export default function RegisterPage() {
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {(isAm
                 ? ['📜 የንባብ', '📜 የዜማ', '📜 የአቋቋም', '📜 የዝማሬ']
-                : ['📜 Nibab (Reading)', '📜 Zema', '📜 Aquaquam', '📜 Zimare']
+                : ['📜 Nibab', '📜 Zema', '📜 Aquaquam', '📜 Zimare']
               ).map((item) => (
                 <span
                   key={item}
@@ -224,25 +224,25 @@ export default function RegisterPage() {
                 •{' '}
                 {isAm
                   ? 'ንባብ የኹሉም ትምህርቶች መጀመሪያ ነው። ንባብ ሳይማሩ ሌላውን መማር አይችሉም።'
-                  : 'Nibab (Reading) is the foundation of all studies. You cannot advance to other subjects without completing Reading.'}
+                  : 'Nibab is the foundation of all studies. You cannot advance to other subjects without completing Nibab.'}
               </li>
               <li>
                 •{' '}
                 {isAm
                   ? 'ንባብ ማለትም በሽምደዳ ከጸሎት ዘዘወትር እስከ መልክአ ኢየሱስ እና በንባብ ደግሞ ወንጌለ ዮሐንስና መዝሙረ ዳዊት ነው።'
-                  : 'Reading includes memorizing from Tselote Ze-Zewetir through Melka Eyesus, and fluent reading of the Gospel of John and the Psalms of David (Mezmure Dawit).'}
+                  : 'Nibab includes memorizing from ጸሎት ዘዘወትር through መልክአ ኢየሱስ, and fluent reading of ወንጌለ ዮሐንስና መዝሙረ ዳዊት.'}
               </li>
               <li>
                 •{' '}
                 {isAm
                   ? 'ንባብ የጨረሰ ተማሪ ዜማ መማር ይችላል።'
-                  : 'Students who have completed Reading may study Zema.'}
+                  : 'Students who have completed Nibab may study Zema.'}
               </li>
               <li>
                 •{' '}
                 {isAm
                   ? 'አቋቋምና ዝማሬ መዋሥእት ለመማር ግን ከንባብ በተጨማሪ በዜማው የገፋ፣ ቢያንስ ምዕራፍና ጾመ ድጓ ግማሽ ግማሽ ያደረሰ መኾን አለበት።'
-                  : 'To study Aquaquam and Zimare Mewasit, in addition to Reading, students should have progressed in Zema (at least half of Miraf and Tsome Digua).'}
+                  : 'To study Aquaquam and Zimare Mewasit, in addition to Nibab, students should have progressed in Zema (at least half of ምዕራፍ and ጾመ ድጓ).'}
               </li>
               <li className="text-[#626862]">
                 •{' '}
@@ -266,7 +266,7 @@ export default function RegisterPage() {
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <div className="space-y-2.5 rounded-xl border border-[#E5DFD0] bg-white/75 p-4 text-xs leading-relaxed text-[#292D29] sm:text-sm">
               <div className="font-semibold text-[#244C3A]">
-                {isAm ? '፩) መክፈል ለሚችሉ (ቅድመ ክፍያ)' : '1) Paying Students (Prepaid)'}
+                {isAm ? '፩) መክፈል ለሚችሉ (ድኅረ ክፍያ)' : '1) Paying Students (Post-payment)'}
               </div>
               <ul className="space-y-1 text-[#292D29]">
                 <li>
@@ -280,8 +280,8 @@ export default function RegisterPage() {
               </ul>
               <p className="pt-1 text-xs text-[#626862]">
                 {isAm
-                  ? 'መቼ እንክፈል፦ በሀገር ውስጥ ያሉ ወር በገባ ኹሌም ከ20-30 ባለው ጊዜ ውስጥ በየወሩ መላክ አለባቸው። ከሀገር ውጪ ያሉ ደግሞ ትምህርቱን ከጀመሩ እስከ ሁለት ሳምንት ባለው ጊዜ የ3 ወር፣ የ6 ወር ወይም የዓመቱን መላክ ይጠበቅባቸዋል።'
-                  : 'Schedule: Local students pay monthly between the 20th and 30th of each month. International students pay 3, 6, or 12 months within two weeks of starting.'}
+                  ? 'መቼ እንክፈል፦ ትምህርቱን ከተከታተሉ በኋላ በሀገር ውስጥ ያሉ ወሩ ሲያልቅ ከ20-30 ባለው ጊዜ ውስጥ በየወሩ ይከፍላሉ። ከሀገር ውጪ ያሉ ደግሞ በተመረጠው የክፍያ ጊዜ መጨረሻ (በወር፣ በ3 ወር ወይም በ6 ወር) ይከፍላሉ።'
+                  : 'Schedule: Payment is post-paid after completing lessons—local students pay monthly between the 20th and 30th at the end of each month, and international students pay at the end of their selected billing period.'}
               </p>
               <div className="rounded-lg border border-[#B89552]/40 bg-[#F3ECDC]/70 p-2.5 text-xs">
                 <div className="font-semibold text-[#244C3A]">
