@@ -15,6 +15,14 @@ import { apiFetch, ApiError } from '@/lib/api';
 import { LanguageSwitcher, useI18n } from '@/lib/i18n';
 import { WakaBrand, WakaDivider } from '@/components/WakaMotifs';
 
+const DISCIPLINES = [
+  { value: 'Zema / ዜማ', en: 'Zema', am: 'ዜማ' },
+  { value: 'Aquaquam / አቋቋም', en: 'Aquaquam', am: 'አቋቋም' },
+  { value: 'Kidase / ቅዳሴ', en: 'Kidase', am: 'ቅዳሴ' },
+  { value: 'Yekal Timhert / የቃል ትምህርት', en: 'Yekal Timhert', am: 'የቃል ትምህርት' },
+  { value: 'Sacred Instruments / ንዋያተ ዜማ', en: 'Sacred Instruments', am: 'ንዋያተ ዜማ' },
+] as const;
+
 export default function RegisterPage() {
   const { locale } = useI18n();
   const isAm = locale === 'am';
@@ -126,15 +134,12 @@ export default function RegisterPage() {
                 : '(Please read this entire guide carefully.) From the very beginning ("Besme Ab"), WAKA Abnet School welcomes new students at any time.'}
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              {(isAm
-                ? ['📜 የንባብ', '📜 የዜማ', '📜 የአቋቋም', '📜 የዝማሬ']
-                : ['📜 Nibab', '📜 Zema', '📜 Aquaquam', '📜 Zimare']
-              ).map((item) => (
+              {DISCIPLINES.map((d) => (
                 <span
-                  key={item}
+                  key={d.value}
                   className="rounded-xl border border-[#E5DFD0] bg-white/80 px-3 py-1.5 text-xs font-semibold text-[#244C3A] sm:text-sm"
                 >
-                  {item}
+                  📜 {isAm ? d.am : d.en}
                 </span>
               ))}
             </div>
@@ -459,14 +464,21 @@ export default function RegisterPage() {
                       ? 'አኹን መማር የሚፈልጉት ትምህርት *'
                       : 'Subject You Want to Study Now *'}
                   </label>
-                  <input
-                    type="text"
+                  <select
                     required
                     value={desiredSubject}
                     onChange={(e) => setDesiredSubject(e.target.value)}
-                    placeholder={isAm ? 'ንባብ / ዜማ / አቋቋም / ዝማሬ መዋሥእት' : 'Nibab / Zema / Aquaquam / Zimare Mewasit'}
                     className="mt-1.5 w-full rounded-xl border border-[#E5DFD0] bg-white/80 px-3.5 py-2.5 text-sm focus:border-[#244C3A] focus:bg-white focus:outline-none"
-                  />
+                  >
+                    <option value="">
+                      {isAm ? 'ትምህርት ይምረጡ...' : 'Select a discipline...'}
+                    </option>
+                    {DISCIPLINES.map((d) => (
+                      <option key={d.value} value={d.value}>
+                        {isAm ? d.am : d.en}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
