@@ -1,9 +1,8 @@
 'use client';
 
-import { Suspense, useState } from 'react';
-import Link from 'next/link';
+import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { WakaBrand, WakaDivider } from '@/components/WakaMotifs';
+import { WakaDivider } from '@/components/WakaMotifs';
 import { WakaLoader } from '@/components/WakaLoader';
 import { setSessionToken } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
@@ -73,32 +72,19 @@ function LoginCard() {
       </div>
 
       <div className="p-5 sm:p-8">
-        <div className="flex items-center justify-between gap-3">
-          <Link href="/" className="inline-block">
-            <WakaBrand subtitle={t.brand.educationPortal} />
-          </Link>
-        </div>
-
-        <WakaDivider className="my-4 sm:my-5" />
-
-        <h1 className="font-serif-waka text-xl font-semibold text-[#292D29] sm:text-2xl">
-          {t.login.welcomeBack}
-        </h1>
-        <p className="mt-0.5 text-xs text-[#626862] sm:text-sm">{t.login.subtitle}</p>
-
         {oauthStatus === 'pending' && (
-          <div className="mt-4 rounded-xl border border-[#B89552]/40 bg-[#F3ECDC] px-3.5 py-2.5 text-xs text-[#292D29] sm:text-sm">
+          <div className="mb-4 rounded-xl border border-[#B89552]/40 bg-[#F3ECDC] px-3.5 py-2.5 text-xs text-[#292D29] sm:text-sm">
             {t.login.pendingApproval}
           </div>
         )}
 
         {(error || oauthError) && (
-          <div className="mt-4 rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-2.5 text-xs text-red-800 sm:text-sm">
+          <div className="mb-4 rounded-xl border border-red-200 bg-red-50/90 px-3.5 py-2.5 text-xs text-red-800 sm:text-sm">
             {error || oauthError}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3.5 sm:mt-5 sm:space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-4">
           <div>
             <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#626862]">
               {t.login.emailLabel}

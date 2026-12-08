@@ -35,6 +35,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const res = await fetch(`${API_URL}${path}`, {
+      cache: 'no-store',
       ...options,
       credentials: 'include',
       headers: {

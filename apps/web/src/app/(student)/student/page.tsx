@@ -10,6 +10,7 @@ import {
   FileText,
   History,
   PlayCircle,
+  RefreshCw,
 } from 'lucide-react';
 import { io } from 'socket.io-client';
 import { AuthUser, RoleName } from '@eotc/shared-types';
@@ -79,10 +80,12 @@ export default function StudentPortalPage() {
   const [playing, setPlaying] = useState<{ id: string; title: string } | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
+      setError(null);
       const me = await apiFetch<AuthUser>('/auth/me');
       if (!me.roles.includes(RoleName.STUDENT)) {
         router.push('/login');
@@ -109,6 +112,15 @@ export default function StudentPortalPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  async function handleRefresh() {
+    setRefreshing(true);
+    try {
+      await load();
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   useEffect(() => {
     if (!data || data.upcomingClasses.length === 0) return;
@@ -260,10 +272,12 @@ export default function StudentPortalPage() {
                 </h2>
                 <button
                   type="button"
-                  onClick={load}
-                  className="rounded-xl border border-[#E5DFD0] px-3 py-1.5 text-xs font-medium text-[#626862] hover:border-[#B89552] hover:text-[#292D29]"
+                  onClick={handleRefresh}
+                  disabled={refreshing}
+                  className="inline-flex cursor-pointer touch-manipulation items-center gap-1.5 rounded-xl border border-[#E5DFD0] bg-white/75 px-3 py-1.5 text-xs font-medium text-[#292D29] transition hover:border-[#B89552] hover:bg-white disabled:opacity-60"
                 >
-                  {t.student.refreshStatus}
+                  <RefreshCw className={`h-3.5 w-3.5 text-[#244C3A] ${refreshing ? 'animate-spin' : ''}`} />
+                  <span>{t.student.refreshStatus}</span>
                 </button>
               </div>
               {data.upcomingClasses.length === 0 ? (
