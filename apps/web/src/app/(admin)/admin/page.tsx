@@ -20,6 +20,7 @@ import {
 import { AuthUser, RoleName, UserStatus } from '@eotc/shared-types';
 import { apiFetch, ApiError } from '@/lib/api';
 import { PortalShell } from '@/components/PortalShell';
+import { WakaLoader } from '@/components/WakaLoader';
 import { useI18n } from '@/lib/i18n';
 import { CreateUserModal } from '@/components/admin/CreateUserModal';
 import { EditUserModal } from '@/components/admin/EditUserModal';
@@ -189,11 +190,7 @@ export default function AdminPortalPage() {
   }
 
   if (loading || !me) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FAF8F2]">
-        <p className="text-sm text-[#626862]">{t.admin.loading}</p>
-      </main>
-    );
+    return <WakaLoader skeleton label={t.admin.loading} />;
   }
 
   const isSuperAdmin = me.roles.includes(RoleName.SUPER_ADMIN);

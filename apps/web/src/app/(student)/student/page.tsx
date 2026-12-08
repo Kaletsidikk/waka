@@ -15,6 +15,7 @@ import { io } from 'socket.io-client';
 import { AuthUser, RoleName } from '@eotc/shared-types';
 import { apiFetch, ApiError } from '@/lib/api';
 import { PortalShell } from '@/components/PortalShell';
+import { WakaLoader } from '@/components/WakaLoader';
 import { VideoPlayerModal } from '@/components/VideoPlayerModal';
 import { translateDepartment, useI18n } from '@/lib/i18n';
 
@@ -157,11 +158,7 @@ export default function StudentPortalPage() {
   }
 
   if (loading || !user || !data) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FAF8F2]">
-        <p className="text-sm text-[#626862]">{t.student.loading}</p>
-      </main>
-    );
+    return <WakaLoader skeleton label={t.student.loading} />;
   }
 
   const nowMs = Date.now();

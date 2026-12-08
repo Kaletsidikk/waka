@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { setSessionToken } from '@/lib/api';
+import { WakaLoader } from '@/components/WakaLoader';
 
 export default function AuthCallbackPage() {
   const router = useRouter();
@@ -29,9 +30,5 @@ export default function AuthCallbackPage() {
     }
   }, [router]);
 
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-[#FAF8F2]">
-      <p className="text-sm text-[#626862]">Completing sign in...</p>
-    </main>
-  );
+  return <WakaLoader label="Completing sign in..." />;
 }

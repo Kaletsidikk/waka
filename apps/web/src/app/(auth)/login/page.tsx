@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { WakaBrand, WakaDivider } from '@/components/WakaMotifs';
+import { WakaLoader } from '@/components/WakaLoader';
 import { setSessionToken } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 
@@ -157,7 +158,7 @@ function LoginCard() {
 export default function LoginPage() {
   return (
     <main className="waka-lattice-bg flex min-h-screen items-center justify-center bg-[#FAF8F2] px-6 py-12">
-      <Suspense fallback={<div className="text-sm text-[#626862]">Loading...</div>}>
+      <Suspense fallback={<WakaLoader />}>
         <LoginCard />
       </Suspense>
     </main>

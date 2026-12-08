@@ -47,3 +47,44 @@ body {
   border-color: rgba(229, 223, 208, 0.75);
   box-shadow: 0 8px 32px -12px rgba(36, 76, 58, 0.08);
 }
+
+@keyframes waka-progress {
+  0% {
+    transform: translateX(-100%) scaleX(0.4);
+  }
+  50% {
+    transform: translateX(30%) scaleX(0.7);
+  }
+  100% {
+    transform: translateX(220%) scaleX(0.4);
+  }
+}
+
+@keyframes waka-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.waka-progress-bar {
+  animation: waka-progress 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.waka-skeleton {
+  position: relative;
+  overflow: hidden;
+}
+
+.waka-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.7),
+    transparent
+  );
+  animation: waka-shimmer 1.5s infinite;
+}

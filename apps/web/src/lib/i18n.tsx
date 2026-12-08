@@ -262,7 +262,7 @@ const dictionaries = {
       noMaterials: 'No materials uploaded yet.',
     },
     student: {
-      portalTitle: 'Temari · Student Portal',
+      portalTitle: 'Student Portal',
       loading: 'Loading WAKA Student Portal...',
       stats: {
         enrolledSubjects: 'Enrolled Subjects',
@@ -563,7 +563,7 @@ const dictionaries = {
       noMaterials: 'ገና የተጫነ መማሪያ የለም።',
     },
     student: {
-      portalTitle: 'ተማሪ · የተማሪዎች መግቢያ',
+      portalTitle: 'የተማሪዎች መግቢያ',
       loading: 'የዋካ ተማሪ መግቢያ በመጫን ላይ...',
       stats: {
         enrolledSubjects: 'የተመዘገቡ ትምህርቶች',

@@ -6,6 +6,7 @@ import { io } from 'socket.io-client';
 import { AuthUser, RoleName } from '@eotc/shared-types';
 import { apiFetch, ApiError, getAuthHeaders } from '@/lib/api';
 import { LanguageSwitcher, useI18n } from '@/lib/i18n';
+import { WakaLoader } from '@/components/WakaLoader';
 
 interface ClassroomJoinPayload {
   classId: string;
@@ -322,11 +323,7 @@ export default function ClassroomPage() {
   }
 
   if (loading) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#18261F] text-[#FAF8F2]">
-        <p className="text-sm">{t.classroom.authorizing}</p>
-      </main>
-    );
+    return <WakaLoader dark label={t.classroom.authorizing} />;
   }
 
   if (error || endedMessage) {
