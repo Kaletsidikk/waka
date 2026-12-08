@@ -107,12 +107,18 @@ export default function HomePage() {
               {t.landing.heroBody}
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-5">
+            <div className="mt-9 flex flex-wrap items-center gap-4">
               <Link
                 href="/login"
                 className="rounded-xl bg-[#244C3A] px-7 py-3.5 text-sm font-semibold text-[#FAF8F2] shadow-sm transition hover:bg-[#1B3B2D]"
               >
                 {t.landing.enterSchool}
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-xl border border-[#B89552] bg-white px-6 py-3.5 text-sm font-semibold text-[#244C3A] shadow-xs transition hover:bg-[#F3ECDC]"
+              >
+                {locale === 'am' ? 'መመዝገቢያ' : 'Register'}
               </Link>
               <a
                 href="#disciplines"

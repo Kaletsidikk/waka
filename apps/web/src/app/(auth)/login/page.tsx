@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, Suspense } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { WakaDivider } from '@/components/WakaMotifs';
 import { WakaLoader } from '@/components/WakaLoader';
@@ -8,7 +9,7 @@ import { setSessionToken } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 
 function LoginCard() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const router = useRouter();
   const searchParams = useSearchParams();
   const oauthStatus = searchParams.get('oauthStatus');
@@ -146,6 +147,12 @@ function LoginCard() {
           </svg>
           {t.login.continueWithGoogle}
         </a>
+
+        <p className="mt-4 text-center text-xs text-[#626862]">
+          <Link href="/register" className="font-semibold text-[#244C3A] hover:underline">
+            {locale === 'am' ? 'አዲስ ተማሪ ነዎት? እዚህ ይመዝገቡ →' : 'New student? Register here →'}
+          </Link>
+        </p>
       </div>
     </div>
   );

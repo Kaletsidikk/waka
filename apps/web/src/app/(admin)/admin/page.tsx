@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   BookOpen,
   CalendarClock,
+  ClipboardList,
   FileText,
   GraduationCap,
   MoreVertical,
@@ -45,8 +46,23 @@ interface AdminUserRow {
   activeSessions: number;
 }
 
+interface RegistrationApplicationItem {
+  id: string;
+  fullName: string;
+  telegramPhone: string;
+  email: string | null;
+  gender: string;
+  address: string;
+  previousEducation: string;
+  desiredSubject: string;
+  learningMethod: string;
+  paymentAbility: string;
+  status: string;
+  createdAt: string;
+}
+
 export default function AdminPortalPage() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const router = useRouter();
   const [me, setMe] = useState<AuthUser | null>(null);
   const [users, setUsers] = useState<AdminUserRow[]>([]);
@@ -56,8 +72,9 @@ export default function AdminPortalPage() {
   const [classes, setClasses] = useState<ClassRow[]>([]);
   const [recordings, setRecordings] = useState<AdminRecordingRow[]>([]);
   const [materials, setMaterials] = useState<AdminMaterialRow[]>([]);
+  const [applications, setApplications] = useState<RegistrationApplicationItem[]>([]);
   const [activeTab, setActiveTab] = useState<
-    'users' | 'academics' | 'scheduling' | 'recordings' | 'materials' | 'audit'
+    'users' | 'applications' | 'academics' | 'scheduling' | 'recordings' | 'materials' | 'audit'
   >('users');
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
@@ -106,7 +123,7 @@ export default function AdminPortalPage() {
       if (statusFilter) params.set('status', statusFilter);
       if (search.trim()) params.set('search', search.trim());
 
-      const [userList, logs, deptList, enrollmentList, classList, recList, matList] =
+      const [userList, logs, deptList, enrollmentList, classList, recList, matList, appList] =
         await Promise.all([
           apiFetch<AdminUserRow[]>(`/users?${params.toString()}`),
           apiFetch<AuditLogItem[]>('/audit-logs?limit=50'),
@@ -115,6 +132,7 @@ export default function AdminPortalPage() {
           apiFetch<ClassRow[]>('/classes'),
           apiFetch<AdminRecordingRow[]>('/recordings'),
           apiFetch<AdminMaterialRow[]>('/materials'),
+          apiFetch<RegistrationApplicationItem[]>('/applications').catch(() => []),
         ]);
 
       setUsers(userList);
@@ -124,6 +142,7 @@ export default function AdminPortalPage() {
       setClasses(classList);
       setRecordings(recList);
       setMaterials(matList);
+      setApplications(appList);
     } catch (err) {
       if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
         router.push('/login');
@@ -204,6 +223,11 @@ export default function AdminPortalPage() {
         onSelectTab={(id) => setActiveTab(id as typeof activeTab)}
         navItems={[
           { id: 'users', label: t.admin.tabs.users, icon: Users },
+          {
+            id: 'applications',
+            label: locale === 'am' ? 'የተማሪ ማመልከቻዎች' : 'Applications',
+            icon: ClipboardList,
+          },
           { id: 'academics', label: t.admin.tabs.academics, icon: GraduationCap },
           { id: 'scheduling', label: t.admin.tabs.scheduling, icon: CalendarClock },
           { id: 'recordings', label: t.admin.tabs.recordings, icon: Video },
@@ -645,6 +669,105 @@ export default function AdminPortalPage() {
         )}
 
         {activeTab === 'audit' && <AuditLogsPanel logs={auditLogs} />}
+
+        {activeTab === 'applications' && (
+          <section className="space-y-4">
+            {applications.length === 0 ? (
+              <div className="waka-manuscript-card rounded-2xl px-5 py-10 text-center text-sm text-[#626862]">
+                {locale === 'am' ? 'እስካሁን የቀረበ ማመልከቻ የለም።' : 'No student applications submitted yet.'}
+              </div>
+            ) : (
+              applications.map((app) => (
+                <div key={app.id} className="waka-manuscript-card rounded-2xl p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-serif-waka text-lg font-semibold text-[#292D29]">
+                          {app.fullName}
+                        </h3>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            app.status === 'APPROVED'
+                              ? 'bg-[#244C3A]/10 text-[#244C3A]'
+                              : app.status === 'REJECTED'
+                                ? 'bg-red-100 text-red-800'
+                                : 'bg-[#F3ECDC] text-[#244C3A]'
+                          }`}
+                        >
+                          {app.status}
+                        </span>
+                      </div>
+                      <div className="text-xs text-[#626862]">
+                        Telegram: <strong className="text-[#292D29]">{app.telegramPhone}</strong>
+                        {app.email ? ` · ${app.email}` : ''} · {app.gender} · {app.address}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {app.status !== 'APPROVED' && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await apiFetch(`/applications/${app.id}/status`, {
+                              method: 'PATCH',
+                              body: JSON.stringify({ status: 'APPROVED' }),
+                            });
+                            await loadData();
+                          }}
+                          className="rounded-xl bg-[#244C3A] px-3.5 py-1.5 text-xs font-semibold text-[#FAF8F2] hover:bg-[#1B3B2D]"
+                        >
+                          {locale === 'am' ? 'አጽድቅ' : 'Approve'}
+                        </button>
+                      )}
+                      {app.status !== 'REJECTED' && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await apiFetch(`/applications/${app.id}/status`, {
+                              method: 'PATCH',
+                              body: JSON.stringify({ status: 'REJECTED' }),
+                            });
+                            await loadData();
+                          }}
+                          className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
+                        >
+                          {locale === 'am' ? 'ውድቅ አድርግ' : 'Reject'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-3 grid gap-2 border-t border-[#E5DFD0]/70 pt-3 text-xs text-[#292D29] sm:grid-cols-2">
+                    <div>
+                      <span className="text-[#626862]">
+                        {locale === 'am' ? 'ቀዳሚ ትምህርት፦ ' : 'Prior Abnet Education: '}
+                      </span>
+                      {app.previousEducation}
+                    </div>
+                    <div>
+                      <span className="text-[#626862]">
+                        {locale === 'am' ? 'የሚፈለግ ትምህርት፦ ' : 'Desired Subject: '}
+                      </span>
+                      {app.desiredSubject}
+                    </div>
+                    <div>
+                      <span className="text-[#626862]">
+                        {locale === 'am' ? 'የትምህርት መንገድ፦ ' : 'Learning Method: '}
+                      </span>
+                      {app.learningMethod}
+                    </div>
+                    <div>
+                      <span className="text-[#626862]">
+                        {locale === 'am' ? 'ወርኃዊ ክፍያ፦ ' : 'Monthly Payment: '}
+                      </span>
+                      {app.paymentAbility}
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </section>
+        )}
       </PortalShell>
 
       {showCreateModal && (

@@ -10,6 +10,7 @@ import { ClassesModule } from './classes/classes.module';
 import { ClassroomsModule } from './classrooms/classrooms.module';
 import { RecordingsModule } from './recordings/recordings.module';
 import { MaterialsModule } from './materials/materials.module';
+import { ApplicationsModule } from './applications/applications.module';
 import { HealthController } from './health/health.controller';
 
 @Module({
@@ -25,6 +26,7 @@ import { HealthController } from './health/health.controller';
     ClassroomsModule,
     RecordingsModule,
     MaterialsModule,
+    ApplicationsModule,
   ],
   controllers: [HealthController],
 })

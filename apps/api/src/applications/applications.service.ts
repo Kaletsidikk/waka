@@ -1,0 +1,136 @@
+import { BadRequestException, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
+import * as crypto from 'crypto';
+import { PrismaService } from '../prisma/prisma.service';
+
+export interface RegistrationApplicationRow {
+  id: string;
+  fullName: string;
+  telegramPhone: string;
+  email: string | null;
+  gender: string;
+  address: string;
+  previousEducation: string;
+  desiredSubject: string;
+  learningMethod: string;
+  paymentAbility: string;
+  status: string;
+  createdAt: Date;
+}
+
+@Injectable()
+export class ApplicationsService implements OnModuleInit {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async onModuleInit() {
+    await this.prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS registration_applications (
+        id UUID PRIMARY KEY,
+        full_name TEXT NOT NULL,
+        telegram_phone TEXT NOT NULL,
+        email TEXT,
+        gender TEXT NOT NULL,
+        address TEXT NOT NULL,
+        previous_education TEXT NOT NULL,
+        desired_subject TEXT NOT NULL,
+        learning_method TEXT NOT NULL,
+        payment_ability TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'PENDING',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
+  }
+
+  async create(input: {
+    fullName?: string;
+    telegramPhone?: string;
+    email?: string;
+    gender?: string;
+    address?: string;
+    previousEducation?: string;
+    desiredSubject?: string;
+    learningMethod?: string;
+    paymentAbility?: string;
+  }) {
+    const fullName = input.fullName?.trim();
+    const telegramPhone = input.telegramPhone?.trim();
+    const gender = input.gender?.trim();
+    const address = input.address?.trim();
+    const previousEducation = input.previousEducation?.trim();
+    const desiredSubject = input.desiredSubject?.trim();
+    const learningMethod = input.learningMethod?.trim();
+    const paymentAbility = input.paymentAbility?.trim();
+    const email = input.email?.trim() || null;
+
+    if (
+      !fullName ||
+      !telegramPhone ||
+      !gender ||
+      !address ||
+      !previousEducation ||
+      !desiredSubject ||
+      !learningMethod ||
+      !paymentAbility
+    ) {
+      throw new BadRequestException('All required registration fields must be filled.');
+    }
+
+    const id = crypto.randomUUID();
+    await this.prisma.$executeRawUnsafe(
+      `INSERT INTO registration_applications (
+        id, full_name, telegram_phone, email, gender, address,
+        previous_education, desired_subject, learning_method, payment_ability, status
+      ) VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'PENDING')`,
+      id,
+      fullName,
+      telegramPhone,
+      email,
+      gender,
+      address,
+      previousEducation,
+      desiredSubject,
+      learningMethod,
+      paymentAbility,
+    );
+
+    return { id, status: 'PENDING' };
+  }
+
+  async listAll(): Promise<RegistrationApplicationRow[]> {
+    return this.prisma.$queryRawUnsafe<RegistrationApplicationRow[]>(`
+      SELECT
+        id::text AS id,
+        full_name AS "fullName",
+        telegram_phone AS "telegramPhone",
+        email,
+        gender,
+        address,
+        previous_education AS "previousEducation",
+        desired_subject AS "desiredSubject",
+        learning_method AS "learningMethod",
+        payment_ability AS "paymentAbility",
+        status,
+        created_at AS "createdAt"
+      FROM registration_applications
+      ORDER BY created_at DESC
+      LIMIT 200
+    `);
+  }
+
+  async updateStatus(id: string, status: string) {
+    if (!['PENDING', 'APPROVED', 'REJECTED'].includes(status)) {
+      throw new BadRequestException('Invalid status');
+    }
+
+    const updated = await this.prisma.$executeRawUnsafe(
+      `UPDATE registration_applications SET status = $1 WHERE id = $2::uuid`,
+      status,
+      id,
+    );
+
+    if (updated === 0) {
+      throw new NotFoundException('Application not found');
+    }
+
+    return { id, status };
+  }
+}
