@@ -10,6 +10,8 @@ import {
   Info,
   Radio,
   ShieldAlert,
+  Upload,
+  X,
 } from 'lucide-react';
 import { apiFetch, ApiError } from '@/lib/api';
 import { LanguageSwitcher, useI18n } from '@/lib/i18n';
@@ -28,10 +30,41 @@ export default function RegisterPage() {
   const [desiredSubject, setDesiredSubject] = useState('');
   const [learningMethod, setLearningMethod] = useState('');
   const [paymentAbility, setPaymentAbility] = useState('');
+  const [receiptData, setReceiptData] = useState<string | null>(null);
+  const [receiptName, setReceiptName] = useState<string | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
+
+  function handleReceiptChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) {
+      setError(isAm ? 'የፋይሉ መጠን ከ8MB መብለጥ የለበትም።' : 'File size must be under 8MB.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 1200;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          setReceiptData(canvas.toDataURL('image/jpeg', 0.78));
+          setReceiptName(file.name);
+        }
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -50,6 +83,7 @@ export default function RegisterPage() {
           desiredSubject,
           learningMethod,
           paymentAbility,
+          receiptData: receiptData || undefined,
         }),
       });
       setSubmittedId(res.id);
@@ -267,34 +301,34 @@ export default function RegisterPage() {
                 <li>
                   ፩){' '}
                   {isAm
-                    ? 'ክፍያ ስትልኩ መላካችኹን የሚያሳይ ፎቶ ወይም screenshot አንስታችኹ ለዋካ አስተዳደር በቴሌግራም መላክ አትርሱ።'
-                    : 'After paying, send a screenshot/photo of your receipt to WAKA Administration on Telegram.'}
+                    ? 'ክፍያ ከፈጸሙ በኋላ የክፍያ ማረጋገጫውን ፎቶ ወይም screenshot ከታች ባለው የመመዝገቢያ ቅጽ ላይ በቀጥታ ይጫኑ።'
+                    : 'After completing your transfer, upload a photo or screenshot of your payment receipt directly in the registration form below.'}
                 </li>
                 <li>
                   ፪){' '}
                   {isAm
-                    ? 'ከሀገር ውጪ ያላችኹ ደግሞ የተሻለ በሚባለው መላኪያ መንገድ ብትልኩ ይመረጣል።'
-                    : 'Students abroad are encouraged to use the most reliable transfer method available.'}
+                    ? 'ከኢትዮጵያ ውጪ የሚኖሩ ተማሪዎች አስተማማኝ እና ፈጣን የገንዘብ መላኪያ መንገድ እንዲጠቀሙ ይመከራል።'
+                    : 'Students outside Ethiopia are encouraged to use a reliable international transfer method.'}
                 </li>
                 <li>
                   ፫){' '}
                   {isAm
-                    ? 'የላከ ያልላከ ወደሚል ነገር እንዳንገባ ኹላችንም ጊዜውን ጠብቀን እንድንልክ እናሳስባለን።'
-                    : 'Please pay on time to avoid any confusion.'}
+                    ? 'የክፍያ ማረጋገጫውን በተቀመጠው የጊዜ ገደብ ውስጥ በወቅቱ በመላክ የምዝገባና የክፍል አገልግሎትዎ ያለምንም መዘግየት እንዲቀጥል እናሳስባለን።'
+                    : 'Please submit your payment confirmation within the scheduled window so your enrollment and class access continue smoothly without interruption.'}
                 </li>
               </ul>
               <div className="rounded-lg border border-[#244C3A]/20 bg-[#244C3A]/5 p-2.5 text-xs text-[#244C3A]">
-                <strong>{isAm ? '፪) መክፈል ለማይችሉ፦ ' : '2) Unable to Pay: '}</strong>
+                <strong>{isAm ? '፪) መክፈል ለማይችሉ፦ ' : '2) Scholarship / Free Access: '}</strong>
                 {isAm
-                  ? 'ሪከርድ በመላክ በነፃ የሚማሩበት መንገድ ተመቻችቷል።'
-                  : 'Free enrollment is arranged via voice-recording lessons.'}
+                  ? 'በዋካ የትምህርት ሥርዓት በተዘጋጁ የተቀረጹ የድምፅና የቪዲዮ ትምህርቶች በነፃ መማር ይቻላል።'
+                  : 'Students unable to pay tuition may study free of charge through WAKA’s recorded lesson archive.'}
               </div>
               <div className="flex items-start gap-2 rounded-lg border border-[#E5DFD0] bg-white p-2.5 text-xs text-[#626862]">
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B89552]" />
                 <span>
                   {isAm
-                    ? 'ፎርሙን ከሞላችኹ በኋላ የዋካ አስተዳደር በቴሌግራም ቁጥርዎ ወደ ክፍሉ የምትገቡበትን መረጃ ይልክልዎታል።'
-                    : 'After submitting this form, WAKA Administration will contact you on your Telegram number with access details.'}
+                    ? 'ፎርሙን ከላኩ በኋላ የዋካ አስተዳደር ማመልከቻዎን መርምሮ የመማሪያ ክፍል መግቢያ መረጃውን በቴሌግራም ወይም በኢሜይል ይልክልዎታል።'
+                    : 'Once you submit this form, WAKA Administration will review your application and send your classroom access details via Telegram or email.'}
                 </span>
               </div>
             </div>
@@ -538,6 +572,63 @@ export default function RegisterPage() {
                   ))}
                 </div>
               </div>
+
+              {paymentAbility === 'አዎ እችላለሁ።' && (
+                <div className="rounded-2xl border border-[#B89552]/40 bg-[#F3ECDC]/45 p-4">
+                  <label className="block text-xs font-semibold text-[#244C3A]">
+                    {isAm
+                      ? 'የክፍያ ደረሰኝ / Screenshot ይጫኑ (አማራጭ)'
+                      : 'Upload Payment Receipt / Screenshot (Optional)'}
+                  </label>
+                  <p className="mt-0.5 text-[11px] text-[#626862]">
+                    {isAm
+                      ? 'ወደ 1000267314393 (Biruk Abera) ከከፈሉ የደረሰኙን ፎቶ እዚህ ይጫኑ።'
+                      : 'If you have transferred to CBE 1000267314393 (Biruk Abera), attach your receipt image here.'}
+                  </p>
+
+                  {receiptData ? (
+                    <div className="mt-3 flex items-center gap-3 rounded-xl border border-[#E5DFD0] bg-white p-2.5">
+                      <img
+                        src={receiptData}
+                        alt="Payment receipt preview"
+                        className="h-14 w-14 rounded-lg border border-[#E5DFD0] object-cover"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-xs font-medium text-[#292D29]">
+                          {receiptName || 'receipt.jpg'}
+                        </div>
+                        <div className="text-[11px] text-[#244C3A]">
+                          {isAm ? 'ለመላክ ዝግጁ ነው' : 'Ready to submit'}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReceiptData(null);
+                          setReceiptName(null);
+                        }}
+                        className="rounded-lg p-1.5 text-[#626862] hover:bg-[#FAF8F2] hover:text-red-700"
+                        aria-label="Remove receipt"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#B89552] bg-white/80 px-4 py-3 text-xs font-medium text-[#244C3A] transition hover:bg-white">
+                      <Upload className="h-4 w-4" />
+                      <span>
+                        {isAm ? 'የክፍያ ደረሰኝ ፎቶ ይምረጡ' : 'Choose receipt image'}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleReceiptChange}
+                        className="hidden"
+                      />
+                    </label>
+                  )}
+                </div>
+              )}
 
               <button
                 type="submit"

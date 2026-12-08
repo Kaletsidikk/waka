@@ -13,6 +13,7 @@ export interface RegistrationApplicationRow {
   desiredSubject: string;
   learningMethod: string;
   paymentAbility: string;
+  receiptData: string | null;
   status: string;
   createdAt: Date;
 }
@@ -34,9 +35,14 @@ export class ApplicationsService implements OnModuleInit {
         desired_subject TEXT NOT NULL,
         learning_method TEXT NOT NULL,
         payment_ability TEXT NOT NULL,
+        receipt_data TEXT,
         status TEXT NOT NULL DEFAULT 'PENDING',
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
+    `);
+    await this.prisma.$executeRawUnsafe(`
+      ALTER TABLE registration_applications
+      ADD COLUMN IF NOT EXISTS receipt_data TEXT;
     `);
   }
 
@@ -50,6 +56,7 @@ export class ApplicationsService implements OnModuleInit {
     desiredSubject?: string;
     learningMethod?: string;
     paymentAbility?: string;
+    receiptData?: string;
   }) {
     const fullName = input.fullName?.trim();
     const telegramPhone = input.telegramPhone?.trim();
@@ -60,6 +67,11 @@ export class ApplicationsService implements OnModuleInit {
     const learningMethod = input.learningMethod?.trim();
     const paymentAbility = input.paymentAbility?.trim();
     const email = input.email?.trim() || null;
+    const receiptData = input.receiptData?.trim() || null;
+
+    if (receiptData && receiptData.length > 3_000_000) {
+      throw new BadRequestException('Receipt image is too large (max ~2MB).');
+    }
 
     if (
       !fullName ||
@@ -78,8 +90,8 @@ export class ApplicationsService implements OnModuleInit {
     await this.prisma.$executeRawUnsafe(
       `INSERT INTO registration_applications (
         id, full_name, telegram_phone, email, gender, address,
-        previous_education, desired_subject, learning_method, payment_ability, status
-      ) VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'PENDING')`,
+        previous_education, desired_subject, learning_method, payment_ability, receipt_data, status
+      ) VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'PENDING')`,
       id,
       fullName,
       telegramPhone,
@@ -90,6 +102,7 @@ export class ApplicationsService implements OnModuleInit {
       desiredSubject,
       learningMethod,
       paymentAbility,
+      receiptData,
     );
 
     return { id, status: 'PENDING' };
@@ -108,6 +121,7 @@ export class ApplicationsService implements OnModuleInit {
         desired_subject AS "desiredSubject",
         learning_method AS "learningMethod",
         payment_ability AS "paymentAbility",
+        receipt_data AS "receiptData",
         status,
         created_at AS "createdAt"
       FROM registration_applications

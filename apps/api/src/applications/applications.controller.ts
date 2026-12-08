@@ -22,6 +22,7 @@ export class ApplicationsController {
       desiredSubject?: string;
       learningMethod?: string;
       paymentAbility?: string;
+      receiptData?: string;
     },
   ) {
     return this.applicationsService.create(body);

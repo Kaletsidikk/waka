@@ -57,6 +57,7 @@ interface RegistrationApplicationItem {
   desiredSubject: string;
   learningMethod: string;
   paymentAbility: string;
+  receiptData: string | null;
   status: string;
   createdAt: string;
 }
@@ -763,6 +764,21 @@ export default function AdminPortalPage() {
                       {app.paymentAbility}
                     </div>
                   </div>
+
+                  {app.receiptData && (
+                    <div className="mt-3 border-t border-[#E5DFD0]/70 pt-3">
+                      <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#626862]">
+                        {locale === 'am' ? 'የተጫነ የክፍያ ደረሰኝ' : 'Uploaded Payment Receipt'}
+                      </div>
+                      <a href={app.receiptData} target="_blank" rel="noreferrer" className="inline-block">
+                        <img
+                          src={app.receiptData}
+                          alt={`Receipt for ${app.fullName}`}
+                          className="h-28 w-auto rounded-xl border border-[#E5DFD0] object-cover shadow-xs transition hover:opacity-90"
+                        />
+                      </a>
+                    </div>
+                  )}
                 </div>
               ))
             )}
