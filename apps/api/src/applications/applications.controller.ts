@@ -9,6 +9,11 @@ import { ApplicationsService } from './applications.service';
 export class ApplicationsController {
   constructor(private readonly applicationsService: ApplicationsService) {}
 
+  @Get('subjects')
+  listSubjects() {
+    return this.applicationsService.listSubjects();
+  }
+
   @Post()
   create(
     @Body()

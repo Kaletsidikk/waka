@@ -123,6 +123,20 @@ export class ApplicationsService implements OnModuleInit {
     return { id, status: 'PENDING' };
   }
 
+  async listSubjects() {
+    const subjects = await this.prisma.subject.findMany({
+      orderBy: { name: 'asc' },
+      include: {
+        department: { select: { name: true } },
+      },
+    });
+    return subjects.map((s) => ({
+      id: s.id,
+      name: s.name,
+      departmentName: s.department.name,
+    }));
+  }
+
   async listAll(): Promise<RegistrationApplicationRow[]> {
     return this.prisma.$queryRawUnsafe<RegistrationApplicationRow[]>(`
       SELECT
