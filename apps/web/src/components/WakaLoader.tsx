@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { WakaCrossMark } from '@/components/WakaMotifs';
 
 interface WakaLoaderProps {
   label?: string;
@@ -12,41 +11,11 @@ interface WakaLoaderProps {
 function LogoSpinner({ label, dark = false }: { label?: string; dark?: boolean }) {
   return (
     <div className="flex flex-col items-center justify-center gap-4 text-center">
-      <div className="relative flex h-24 w-24 items-center justify-center">
-        {/* Soft ambient halo */}
-        <div
-          className={`absolute inset-0 rounded-full blur-xl ${
-            dark ? 'bg-[#B89552]/25' : 'bg-[#B89552]/20'
-          }`}
-        />
-
-        {/* Outer gold precision arc */}
-        <div
-          className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-[#B89552] border-r-[#B89552]/40"
-          style={{ animationDuration: '1.4s' }}
-        />
-
-        {/* Inner counter-rotating forest/emerald arc */}
-        <div
-          className={`absolute inset-2 animate-spin rounded-full border-2 border-transparent ${
-            dark
-              ? 'border-b-[#E3C88D] border-l-[#E3C88D]/30'
-              : 'border-b-[#244C3A] border-l-[#244C3A]/30'
-          }`}
-          style={{ animationDuration: '2s', animationDirection: 'reverse' }}
-        />
-
-        {/* Frosted logo medallion */}
-        <div
-          className={`relative flex h-14 w-14 items-center justify-center rounded-2xl border shadow-md backdrop-blur-md ${
-            dark
-              ? 'border-[#E3C88D]/30 bg-[#1B2B22]/90'
-              : 'border-white/80 bg-white/90'
-          }`}
-        >
-          <WakaCrossMark className="h-10 w-10 rounded-lg border-0 bg-transparent" />
-        </div>
-      </div>
+      <img
+        src="/images/waka-logo.jpg"
+        alt="WAKA logo"
+        className="h-14 w-14 animate-pulse rounded-xl object-contain"
+      />
 
       {/* Google/YouTube-style indeterminate progress rail */}
       <div
