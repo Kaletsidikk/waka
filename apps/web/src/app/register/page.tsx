@@ -246,11 +246,15 @@ export default function RegisterPage() {
               </div>
               <ul className="space-y-1 text-[#292D29]">
                 <li>
-                  • {isAm ? 'በኢትዮጵያ፦ ' : 'In Ethiopia: '}
+                  • {isAm ? 'በኢትዮጵያ (ቀጥታ ስርጭት / Live)፦ ' : 'In Ethiopia (Live): '}
+                  <strong>1500 ETB</strong> / {isAm ? 'ወር' : 'month'}
+                </li>
+                <li>
+                  • {isAm ? 'በሌሎች የአፍሪካ አገራት፦ ' : 'Other African countries: '}
                   <strong>3000 ETB</strong> / {isAm ? 'ወር' : 'month'}
                 </li>
                 <li>
-                  • {isAm ? 'ከኢትዮጵያ ውጪ ለሚኖሩ፦ ' : 'Outside Ethiopia: '}
+                  • {isAm ? 'ከአፍሪካ ውጪ ለሚኖሩ፦ ' : 'Outside Africa: '}
                   <strong>$40</strong> / {isAm ? 'ወር' : 'month'}
                 </li>
               </ul>
@@ -277,8 +281,8 @@ export default function RegisterPage() {
                 <li>
                   ፩){' '}
                   {isAm
-                    ? 'ክፍያ ከፈጸሙ በኋላ የክፍያ ማረጋገጫውን ፎቶ ወይም screenshot ከታች ባለው የመመዝገቢያ ቅጽ ላይ በቀጥታ ይጫኑ።'
-                    : 'After completing your transfer, upload a photo or screenshot of your payment receipt directly in the registration form below.'}
+                    ? 'ክፍያ ከፈጸሙ በኋላ የክፍያ ማረጋገጫውን ፎቶ ወይም screenshot በተማሪዎች መግቢያ (Student Portal) በኩል በቀጥታ ይጫኑ።'
+                    : 'After completing your transfer, upload a photo or screenshot of your payment receipt directly in your Student Portal.'}
                 </li>
                 <li>
                   ፪){' '}
