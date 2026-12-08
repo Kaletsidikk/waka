@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  Globe,
   KeyRound,
   LogOut,
   LucideIcon,
@@ -244,7 +243,7 @@ export function PortalShell({
       {/* Main Column */}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         {/* Top Bar (Hamburger on mobile, section title + action on desktop) */}
-        <header className="waka-glass-panel sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-[#E5DFD0]/75 px-5 py-4 sm:px-8">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-[#E5DFD0] bg-white px-5 py-4 shadow-xs sm:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -277,9 +276,9 @@ export function PortalShell({
               {profileOpen && (
                 <div
                   role="menu"
-                  className="waka-manuscript-card absolute right-0 mt-2.5 w-76 origin-top-right rounded-2xl p-4 shadow-xl"
+                  className="absolute right-0 z-50 mt-2.5 w-76 origin-top-right rounded-2xl border border-[#E5DFD0] bg-white p-4 shadow-2xl"
                 >
-                  <div className="flex items-start gap-3 border-b border-[#E5DFD0]/70 pb-3.5">
+                  <div className="flex items-start gap-3 border-b border-[#E5DFD0] pb-3.5">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#244C3A] to-[#1B3B2D] text-sm font-semibold text-[#FAF8F2]">
                       {initials || 'U'}
                     </div>
@@ -292,7 +291,7 @@ export function PortalShell({
                         {user.roles.map((role) => (
                           <span
                             key={role}
-                            className="inline-flex items-center gap-1 rounded-full border border-[#B89552]/40 bg-[#F3ECDC]/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#244C3A]"
+                            className="inline-flex items-center gap-1 rounded-full border border-[#B89552]/40 bg-[#F3ECDC] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#244C3A]"
                           >
                             <Shield className="h-2.5 w-2.5" />
                             {role.replace(/_/g, ' ')}
@@ -305,8 +304,7 @@ export function PortalShell({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between border-b border-[#E5DFD0]/70 py-3">
-                    <Globe className="h-4 w-4 text-[#244C3A]" />
+                  <div className="flex items-center justify-center border-b border-[#E5DFD0] py-3">
                     <LanguageSwitcher />
                   </div>
 

@@ -367,7 +367,12 @@ export default function AdminPortalPage() {
                 users.map((user) => {
                   const menuOpen = openMenuUserId === user.id;
                   return (
-                    <div key={user.id} className="waka-manuscript-card relative rounded-2xl p-4">
+                    <div
+                      key={user.id}
+                      className={`waka-manuscript-card relative rounded-2xl p-4 ${
+                        menuOpen ? 'z-30' : 'z-0'
+                      }`}
+                    >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
                           <div className="truncate font-medium text-[#292D29]">{user.fullName}</div>
@@ -380,22 +385,22 @@ export default function AdminPortalPage() {
                             onClick={() => setOpenMenuUserId(menuOpen ? null : user.id)}
                             aria-expanded={menuOpen}
                             aria-label={`${t.common.actions} for ${user.fullName}`}
-                            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-[#E5DFD0]/80 bg-white/75 text-[#292D29] transition hover:border-[#B89552]"
+                            className="flex h-10 w-10 cursor-pointer touch-manipulation items-center justify-center rounded-xl border border-[#E5DFD0] bg-white text-[#292D29] shadow-xs transition hover:border-[#B89552] active:scale-95"
                           >
                             <MoreVertical className="h-4 w-4" />
                           </button>
 
                           {menuOpen && (
-                            <div className="waka-manuscript-card absolute right-0 z-30 mt-1.5 w-48 rounded-xl p-1.5 shadow-xl">
+                            <div className="absolute right-0 z-40 mt-1.5 w-52 rounded-xl border border-[#E5DFD0] bg-white p-1.5 shadow-2xl">
                               <button
                                 type="button"
                                 onClick={() => {
                                   setOpenMenuUserId(null);
                                   setEditingUser(user);
                                 }}
-                                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#292D29] hover:bg-white/80"
+                                className="flex w-full touch-manipulation items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#292D29] hover:bg-[#FAF8F2] active:bg-[#F3ECDC]"
                               >
-                                <Pencil className="h-3.5 w-3.5 text-[#244C3A]" />
+                                <Pencil className="h-4 w-4 text-[#244C3A]" />
                                 <span>{t.common.edit}</span>
                               </button>
                               <button
@@ -405,9 +410,9 @@ export default function AdminPortalPage() {
                                   setOpenMenuUserId(null);
                                   handleRevokeSessions(user);
                                 }}
-                                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#292D29] hover:bg-white/80 disabled:opacity-40"
+                                className="flex w-full touch-manipulation items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-left text-sm font-medium text-[#292D29] hover:bg-[#FAF8F2] active:bg-[#F3ECDC] disabled:opacity-40"
                               >
-                                <ShieldOff className="h-3.5 w-3.5 text-[#B89552]" />
+                                <ShieldOff className="h-4 w-4 text-[#B89552]" />
                                 <span>{t.admin.users.revokeSessions}</span>
                               </button>
                               <button
@@ -417,16 +422,16 @@ export default function AdminPortalPage() {
                                   setOpenMenuUserId(null);
                                   handleToggleStatus(user);
                                 }}
-                                className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold disabled:opacity-40 ${
+                                className={`flex w-full touch-manipulation items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-left text-sm font-semibold disabled:opacity-40 ${
                                   user.status === UserStatus.ACTIVE
-                                    ? 'text-red-700 hover:bg-red-50/80'
+                                    ? 'text-red-700 hover:bg-red-50'
                                     : 'text-[#244C3A] hover:bg-[#244C3A]/10'
                                 }`}
                               >
                                 {user.status === UserStatus.ACTIVE ? (
-                                  <UserX className="h-3.5 w-3.5" />
+                                  <UserX className="h-4 w-4" />
                                 ) : (
-                                  <UserCheck className="h-3.5 w-3.5" />
+                                  <UserCheck className="h-4 w-4" />
                                 )}
                                 <span>
                                   {user.status === UserStatus.ACTIVE
@@ -542,14 +547,14 @@ export default function AdminPortalPage() {
                               </button>
 
                               {menuOpen && (
-                                <div className="waka-manuscript-card absolute right-0 z-30 mt-1.5 w-48 rounded-xl p-1.5 shadow-xl">
+                                <div className="absolute right-0 z-40 mt-1.5 w-48 rounded-xl border border-[#E5DFD0] bg-white p-1.5 shadow-2xl">
                                   <button
                                     type="button"
                                     onClick={() => {
                                       setOpenMenuUserId(null);
                                       setEditingUser(user);
                                     }}
-                                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#292D29] hover:bg-white/80"
+                                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#292D29] hover:bg-[#FAF8F2]"
                                   >
                                     <Pencil className="h-3.5 w-3.5 text-[#244C3A]" />
                                     <span>{t.common.edit}</span>
@@ -561,7 +566,7 @@ export default function AdminPortalPage() {
                                       setOpenMenuUserId(null);
                                       handleRevokeSessions(user);
                                     }}
-                                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#292D29] hover:bg-white/80 disabled:opacity-40"
+                                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-[#292D29] hover:bg-[#FAF8F2] disabled:opacity-40"
                                   >
                                     <ShieldOff className="h-3.5 w-3.5 text-[#B89552]" />
                                     <span>{t.admin.users.revokeSessions}</span>
@@ -575,7 +580,7 @@ export default function AdminPortalPage() {
                                     }}
                                     className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold disabled:opacity-40 ${
                                       user.status === UserStatus.ACTIVE
-                                        ? 'text-red-700 hover:bg-red-50/80'
+                                        ? 'text-red-700 hover:bg-red-50'
                                         : 'text-[#244C3A] hover:bg-[#244C3A]/10'
                                     }`}
                                   >
