@@ -5,7 +5,7 @@ export function WakaCrossMark({ className = 'h-8 w-8' }: { className?: string })
     <img
       src="/images/waka-logo.jpg"
       alt="WAKA logo"
-      className={`${className} rounded-xl border border-[#E5DFD0]/70 bg-[#FAF8F2] object-contain`}
+      className={`${className} object-contain mix-blend-multiply`}
     />
   );
 }

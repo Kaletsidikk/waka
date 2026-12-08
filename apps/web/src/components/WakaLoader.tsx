@@ -14,7 +14,9 @@ function LogoSpinner({ label, dark = false }: { label?: string; dark?: boolean }
       <img
         src="/images/waka-logo.jpg"
         alt="WAKA logo"
-        className="h-14 w-14 animate-pulse rounded-xl object-contain"
+        className={`h-16 w-16 animate-pulse object-contain ${
+          dark ? 'rounded-xl' : 'mix-blend-multiply'
+        }`}
       />
 
       {/* Google/YouTube-style indeterminate progress rail */}
