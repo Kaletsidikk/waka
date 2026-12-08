@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -12,14 +12,8 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { apiFetch, ApiError } from '@/lib/api';
-import { LanguageSwitcher, translateDepartment, useI18n } from '@/lib/i18n';
+import { LanguageSwitcher, useI18n } from '@/lib/i18n';
 import { WakaBrand, WakaDivider } from '@/components/WakaMotifs';
-
-interface SubjectOption {
-  id: string;
-  name: string;
-  departmentName: string;
-}
 
 const DISCIPLINES = [
   { value: 'Zema / ዜማ', en: 'Zema', am: 'ዜማ' },
@@ -43,19 +37,10 @@ export default function RegisterPage() {
   const [learningMethod, setLearningMethod] = useState('');
   const [paymentAbility, setPaymentAbility] = useState('');
   const [scholarshipReason, setScholarshipReason] = useState('');
-  const [subjects, setSubjects] = useState<SubjectOption[]>([]);
-  const [loadingSubjects, setLoadingSubjects] = useState(true);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
-
-  useEffect(() => {
-    apiFetch<SubjectOption[]>('/applications/subjects')
-      .then((list) => setSubjects(list))
-      .catch(() => setSubjects([]))
-      .finally(() => setLoadingSubjects(false));
-  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -479,46 +464,13 @@ export default function RegisterPage() {
                       ? 'አኹን መማር የሚፈልጉት ትምህርት *'
                       : 'Subject You Want to Study Now *'}
                   </label>
-                  {subjects.length > 0 ? (
-                    <select
-                      required
-                      value={desiredSubject}
-                      onChange={(e) => setDesiredSubject(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-[#E5DFD0] bg-white/80 px-3.5 py-2.5 text-sm focus:border-[#244C3A] focus:bg-white focus:outline-none"
-                    >
-                      <option value="">
-                        {loadingSubjects
-                          ? isAm
-                            ? 'ትምህርቶች በመጫን ላይ...'
-                            : 'Loading subjects...'
-                          : isAm
-                            ? 'ትምህርት ይምረጡ...'
-                            : 'Select a subject...'}
-                      </option>
-                      {subjects.map((s) => (
-                        <option key={s.id} value={`${s.name} (${s.departmentName})`}>
-                          {s.name} ({translateDepartment(s.departmentName, locale)})
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <input
-                      type="text"
-                      required
-                      value={desiredSubject}
-                      onChange={(e) => setDesiredSubject(e.target.value)}
-                      placeholder={
-                        loadingSubjects
-                          ? isAm
-                            ? 'ትምህርቶች በመጫን ላይ...'
-                            : 'Loading subjects...'
-                          : isAm
-                            ? 'መማር የሚፈልጉትን ትምህርት ይጻፉ'
-                            : 'Enter the subject you want to study'
-                      }
-                      className="mt-1.5 w-full rounded-xl border border-[#E5DFD0] bg-white/80 px-3.5 py-2.5 text-sm focus:border-[#244C3A] focus:bg-white focus:outline-none"
-                    />
-                  )}
+                  <input
+                    type="text"
+                    required
+                    value={desiredSubject}
+                    onChange={(e) => setDesiredSubject(e.target.value)}
+                    className="mt-1.5 w-full rounded-xl border border-[#E5DFD0] bg-white/80 px-3.5 py-2.5 text-sm focus:border-[#244C3A] focus:bg-white focus:outline-none"
+                  />
                 </div>
               </div>
 
