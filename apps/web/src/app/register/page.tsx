@@ -246,7 +246,7 @@ export default function RegisterPage() {
               </div>
               <ul className="space-y-1 text-[#292D29]">
                 <li>
-                  • {isAm ? 'በኢትዮጵያ (ቀጥታ ስርጭት / Live)፦ ' : 'In Ethiopia (Live): '}
+                  • {isAm ? 'በኢትዮጵያ፦ ' : 'In Ethiopia: '}
                   <strong>1500 ETB</strong> / {isAm ? 'ወር' : 'month'}
                 </li>
                 <li>

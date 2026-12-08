@@ -566,8 +566,8 @@ export default function StudentPortalPage() {
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[#626862]">
                 {locale === 'am'
-                  ? 'ክፍያው ድኅረ ክፍያ ነው (የመጀመሪያውን ሙሉ ወር ትምህርት ከጨረሱ በኋላ ከ20-30 ባለው ጊዜ ውስጥ)። በኢትዮጵያ (Live)፦ 1500 ETB / ወር፣ በሌሎች የአፍሪካ አገራት፦ 3000 ETB / ወር፣ ከአፍሪካ ውጪ፦ $40 / ወር።'
-                  : 'Tuition is post-paid between the 20th and 30th after your first full month of classes. Ethiopia (Live): 1,500 ETB / month · Other African countries: 3,000 ETB / month · Outside Africa: $40 / month.'}
+                  ? 'ክፍያው ድኅረ ክፍያ ነው (የመጀመሪያውን ሙሉ ወር ትምህርት ከጨረሱ በኋላ ከ20-30 ባለው ጊዜ ውስጥ)። በኢትዮጵያ፦ 1500 ETB / ወር፣ በሌሎች የአፍሪካ አገራት፦ 3000 ETB / ወር፣ ከአፍሪካ ውጪ፦ $40 / ወር።'
+                  : 'Tuition is post-paid between the 20th and 30th after your first full month of classes. Ethiopia: 1,500 ETB / month · Other African countries: 3,000 ETB / month · Outside Africa: $40 / month.'}
               </p>
 
               <div className="mt-3 rounded-xl border border-[#B89552]/40 bg-[#F3ECDC]/65 p-3 text-xs">
@@ -640,7 +640,7 @@ export default function StudentPortalPage() {
                       onChange={(e) => setAmountLabel(e.target.value)}
                       className="mt-1.5 w-full rounded-xl border border-[#E5DFD0] bg-white px-3.5 py-2 text-sm focus:border-[#244C3A] focus:outline-none"
                     >
-                      <option value="1500 ETB">1500 ETB ({locale === 'am' ? 'ኢትዮጵያ - Live' : 'Ethiopia - Live'})</option>
+                      <option value="1500 ETB">1500 ETB ({locale === 'am' ? 'ኢትዮጵያ' : 'Ethiopia'})</option>
                       <option value="3000 ETB">3000 ETB ({locale === 'am' ? 'ሌሎች የአፍሪካ አገራት' : 'Other African countries'})</option>
                       <option value="$40">$40 ({locale === 'am' ? 'ከአፍሪካ ውጪ' : 'Outside Africa'})</option>
                     </select>
