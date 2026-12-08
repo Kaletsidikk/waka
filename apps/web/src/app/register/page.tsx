@@ -251,12 +251,10 @@ export default function RegisterPage() {
               </p>
               <div className="rounded-lg border border-[#B89552]/40 bg-[#F3ECDC]/70 p-2.5 text-xs">
                 <div className="font-semibold text-[#244C3A]">
-                  {isAm ? 'የክፍያ መመሪያ (WAKA)' : 'Payment Details (WAKA)'}
+                  {isAm ? 'አካውንት ቁጥር (ንግድ ባንክ / CBE)' : 'Commercial Bank of Ethiopia (CBE)'}
                 </div>
-                <div className="mt-0.5 text-xs text-[#292D29]">
-                  {isAm
-                    ? 'ምዝገባዎ ከጸደቀ በኋላ የዋካ አስተዳደር የክፍያ ዝርዝሩን በቴሌግራም ይልክልዎታል።'
-                    : 'WAKA Administration will send you the official payment instructions via Telegram once reviewed.'}
+                <div className="mt-0.5 font-mono text-sm font-bold text-[#292D29]">
+                  1000267314393 — Biruk Abera
                 </div>
               </div>
             </div>
